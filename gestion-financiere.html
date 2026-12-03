@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révisions Gestion financière</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});fitMath();if(document.fonts){document.fonts.ready.then(fitMath);}"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{
+  --bg:#f3f6f5;--surface:#ffffff;--surface2:#e8eeec;--fg:#13221f;--muted:#566763;--line:#d3ddda;
+  --accent:#0f5c52;--accent-fg:#ffffff;--hi:#a85f00;--hi-bg:#fbf0d9;
+  --good:#12704a;--good-bg:#dff2e8;
+  --display:'Newsreader',Georgia,serif;--body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0d1514;--surface:#141f1d;--surface2:#1b2a27;--fg:#e4eeec;--muted:#93a7a2;--line:#27393a;
+  --accent:#5fcdb9;--accent-fg:#06201b;--hi:#f0b44d;--hi-bg:#33280f;
+  --good:#5fd29a;--good-bg:#12352a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);padding-top:12px}
+header h1{font-family:var(--display);font-weight:600;font-size:1.35rem;letter-spacing:-.01em;margin:0}
+header p{margin:0 0 6px;color:var(--muted);font-size:.85rem}
+nav.tabs{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{font:inherit;cursor:pointer;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px 9px;font-weight:500;color:var(--muted);white-space:nowrap}
+nav.tabs button.active{color:var(--fg);border-bottom-color:var(--accent)}
+main{padding-block:24px 64px}
+.page{display:none}.page.active{display:block}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.toc a{background:var(--surface2);color:var(--accent);text-decoration:none;padding:5px 12px;border-radius:999px;font-size:.88rem;font-weight:500}
+h2,h3,h4{font-family:var(--display);font-weight:600;letter-spacing:-.01em;line-height:1.25}
+h2{font-size:1.7rem;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);scroll-margin-top:90px}
+h3{font-size:1.2rem;margin:26px 0 10px;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card,.ex,details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ex,details{margin:10px 0}
+.card h4,.ex h4{margin:0 0 4px;font-size:1.05rem}
+.card .when{color:var(--muted);font-size:.9rem;margin:0 0 4px}
+.ex p{margin:6px 0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:8px 0 !important}
+.result{display:inline-block;background:var(--good-bg);color:var(--good);font-weight:600;padding:1px 10px;border-radius:6px}
+.note{background:var(--hi-bg);color:var(--hi);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:top}
+th{background:var(--surface2);color:var(--accent);font-weight:600}
+tr:last-child td{border-bottom:0}
+ol,ul{padding-left:22px}
+summary{cursor:pointer;font-weight:500}
+details .answer{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 16px}
+@media (max-width:520px){h2{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Révisions – Gestion financière</h1>
+    <p>Formules, exemples corrigés des diapos et exercices</p>
+    <nav class="tabs">
+      <button class="active" data-page="s2">Séance 2 · Valeur temporelle</button>
+      <button data-page="s34">Séances 3–4 · Annuités</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===================== SÉANCE 2 ===================== -->
+<section class="page active" id="s2">
+  <div class="toc">
+    <a href="#s2-notations">Notations</a><a href="#s2-formules">Formules</a>
+    <a href="#s2-exemples">Exemples</a><a href="#s2-methode">Méthode</a><a href="#s2-exos">Exercices</a>
+  </div>
+
+  <h2 id="s2-notations">Notations</h2>
+  <p>Un euro aujourd'hui vaut plus qu'un euro demain, car il peut rapporter des intérêts. Une seule équation relie 4 variables : si on en connaît 3, on trouve la 4<sup>e</sup>.</p>
+  <table>
+    <tr><th>Symbole</th><th>Signification</th></tr>
+    <tr><td>\(VA\)</td><td>Valeur actuelle, le montant aujourd'hui (la prof écrit aussi VP, PV ou P)</td></tr>
+    <tr><td>\(VF\)</td><td>Valeur future, le montant à la fin (« valeur d'échéance »)</td></tr>
+    <tr><td>\(r\)</td><td>Taux par période, en décimales : 6 % = 0,06</td></tr>
+    <tr><td>\(n\)</td><td>Nombre de périodes (souvent des années)</td></tr>
+    <tr><td>\(r_m\)</td><td>Taux nominal annuel, capitalisé \(m\) fois par an</td></tr>
+    <tr><td>\(m\)</td><td>Capitalisations par an : 1, 2, 4 ou 12</td></tr>
+    <tr><td>\(i\)</td><td>Taux par période quand on capitalise plusieurs fois par an</td></tr>
+    <tr><td>\(t\)</td><td>Nombre total de périodes = années × \(m\)</td></tr>
+  </table>
+  <div class="note">« 6 % composé mensuellement » (ou « 6 % composé par mois » dans les diapos) = 6 % par an, capitalisé chaque mois. Le taux par mois est donc 0,5 %, pas 6 %.</div>
+
+  <h2 id="s2-formules">Formules</h2>
+  <div class="grid">
+    <div class="card"><h4>Valeur future</h4><p class="when">Ce que devient une somme placée aujourd'hui.</p>
+      $$VF = VA \times (1+r)^n$$</div>
+    <div class="card"><h4>Valeur actuelle</h4><p class="when">Ce qu'il faut placer aujourd'hui pour obtenir VF.</p>
+      $$VA = \frac{VF}{(1+r)^n}$$
+      <p class="when">ou, écrit autrement :</p>
+      $$VA = VF \times (1+r)^{-n}$$</div>
+    <div class="card"><h4>Trouver le taux</h4><p class="when">On connaît VA, VF et n.</p>
+      $$r = \left(\frac{VF}{VA}\right)^{1/n} - 1$$</div>
+    <div class="card"><h4>Trouver la durée</h4><p class="when">On connaît VA, VF et r.</p>
+      $$n = \frac{\ln(VF/VA)}{\ln(1+r)}$$</div>
+    <div class="card"><h4>Règle de 72</h4><p class="when">Estimation du temps pour doubler.</p>
+      $$n \approx \frac{72}{\text{taux en \%}}$$</div>
+    <div class="card"><h4>Taux périodique</h4><p class="when">Capitalisation \(m\) fois par an.</p>
+      $$i = \frac{r_m}{m} \qquad t = n \times m$$</div>
+    <div class="card"><h4>VF avec capitalisation</h4><p class="when">Taux \(i\) par période, \(t\) périodes.</p>
+      $$VF = VA \times (1+i)^t$$</div>
+    <div class="card"><h4>VA avec capitalisation</h4><p class="when">Taux \(i\) par période, \(t\) périodes.</p>
+      $$VA = VF \times (1+i)^{-t}$$</div>
+    <div class="card"><h4>Intérêt simple</h4><p class="when">Pour comparer avec le composé.</p>
+      $$VF = VA \times (1 + r \times t)$$</div>
+    <div class="card"><h4>Taux variables</h4><p class="when">Un taux différent chaque année (CPG indexé).</p>
+      $$VF = VA (1+i_1)(1+i_2)\cdots(1+i_n)$$</div>
+    <div class="card"><h4>Paiements équivalents</h4><p class="when">Tout ramener à la même date, puis additionner.</p>
+      $$\text{avant : } P(1+i)^{t} \qquad \text{après : } P(1+i)^{-t}$$</div>
+  </div>
+
+  <h2 id="s2-exemples">Exemples des diapos (corrigés)</h2>
+
+  <h3>Valeur future</h3>
+  <div class="ex"><h4>John, 200 $ à 6 %</h4>
+    <p>Après 1 an :</p>$$VF = 200 \times 1{,}06 = 212\ \$$$
+    <p>Après 3 ans :</p>$$VF = 200 \times 1{,}06^{3} = 238{,}20\ \$$$
+    <p>L'intérêt simple aurait donné 36 $, donc les intérêts sur intérêts valent 238,20 − 200 − 36 = <span class="result">2,20 $</span></p>
+    <p>Après 10 ans :</p>$$VF = 200 \times 1{,}06^{10} = 358{,}17\ \$$$
+    <p>Intérêts sur intérêts : 358,17 − 200 − 120 = <span class="result">38,17 $</span></p></div>
+  <div class="ex"><h4>Cadeau de fin d'études : 5 000 $ pendant 4 ans à 5 %</h4>
+    $$VF = 5\,000 \times 1{,}05^{4} = 6\,077{,}53\ \$$$</div>
+  <div class="ex"><h4>Maison de 300 000 $, inflation de 5 % pendant 5 ans</h4>
+    $$VF = 300\,000 \times 1{,}05^{5} = 382\,884{,}47\ \$$$</div>
+  <div class="ex"><h4>Alaska : 7 200 000 $ pendant 148 ans à 4 %</h4>
+    $$VF = 7\,200\,000 \times 1{,}04^{148} \approx 2\,389\,278\,156\ \$$$
+    <div class="note">Sur la diapo, le facteur est écrit 313,8442 ; la bonne valeur est 331,8442. Le résultat final est juste.</div></div>
+
+  <h3>Valeur actuelle</h3>
+  <div class="ex"><h4>100 dans 1 an à 10 %</h4>
+    $$VA = \frac{100}{1{,}10} = 90{,}91$$</div>
+  <div class="ex"><h4>Jackpot : avoir 40 000 $ dans 5 ans à 6 %</h4>
+    $$VA = \frac{40\,000}{1{,}06^{5}} = 29\,890{,}33\ \$$$</div>
+  <div class="ex"><h4>Retraite : 2 000 000 $ dans 40 ans à 6 %</h4>
+    $$VA = \frac{2\,000\,000}{1{,}06^{40}} = 194\,444{,}38\ \$$$</div>
+
+  <h3>Trouver le taux ou la durée</h3>
+  <div class="ex"><h4>Coût d'un prêt : 5 000 $ empruntés, 7 012,76 $ remboursés dans 5 ans</h4>
+    $$r = \left(\frac{7\,012{,}76}{5\,000}\right)^{1/5} - 1 = 0{,}07 = 7\ \%$$</div>
+  <div class="ex"><h4>Boomtown : de 94 222 à 250 000 habitants en 20 ans</h4>
+    $$r = \left(\frac{250\,000}{94\,222}\right)^{1/20} - 1 = 0{,}05 = 5\ \%$$</div>
+  <div class="ex"><h4>Devenir millionnaire : 3 733,24 $ placés à 15 %</h4>
+    $$n = \frac{\ln(1\,000\,000 / 3\,733{,}24)}{\ln(1{,}15)} = \frac{5{,}59}{0{,}1398} = 40\ \text{ans}$$</div>
+  <div class="ex"><h4>Règle de 72</h4>
+    <p>À 9 %, l'argent double en environ \(72 \div 9 = 8\) ans. Pour doubler en 4 ans, il faut environ \(72 \div 4 = 18\ \%\).</p></div>
+
+  <h3>Capitalisation plusieurs fois par an</h3>
+  <table>
+    <tr><th>Taux annoncé</th><th>\(m\)</th><th>Taux par période \(i\)</th></tr>
+    <tr><td>10,5 % composé annuellement</td><td>1</td><td>10,5 % par an</td></tr>
+    <tr><td>9,75 % composé semestriellement</td><td>2</td><td>4,875 % par semestre</td></tr>
+    <tr><td>9 % composé trimestriellement</td><td>4</td><td>2,25 % par trimestre</td></tr>
+    <tr><td>9,5 % composé mensuellement</td><td>12</td><td>0,7917 % par mois</td></tr>
+  </table>
+  <div class="ex"><h4>5 000 $ pendant 4 ans à 6 % composé mensuellement (\(i = 0{,}5\ \%\), \(t = 48\))</h4>
+    $$VF = 5\,000 \times 1{,}005^{48} = 6\,352{,}45\ \$$$
+    <div class="note">La diapo affiche 6 352,24 $ : petit écart d'arrondi.</div></div>
+  <div class="ex"><h4>Comparer deux taux sur 2 ans avec 1 000 $</h4>
+    <p>4,8 % composé mensuellement :</p>$$VF = 1\,000 \times 1{,}004^{24} = 1\,100{,}55\ \$$$
+    <p>4,9 % composé annuellement :</p>$$VF = 1\,000 \times 1{,}049^{2} = 1\,100{,}40\ \$$$
+    <p>Le 4,8 % mensuel rapporte un peu plus : capitaliser plus souvent compense le taux plus bas.</p></div>
+  <div class="ex"><h4>Changement de taux : 5 000 $, 18 mois à 4,25 % trimestriel puis 18 mois à 4,75 % semestriel</h4>
+    $$VF_1 = 5\,000 \times 1{,}010625^{6} = 5\,327{,}34\ \$$$
+    $$VF_2 = 5\,327{,}34 \times 1{,}02375^{3} = 5\,716\ \$$$</div>
+  <div class="ex"><h4>Avoir 5 000 $ dans 3 ans à 6 % composé mensuellement</h4>
+    $$VA = 5\,000 \times 1{,}005^{-36} = 4\,178{,}22\ \$$$</div>
+
+  <h3>Paiements équivalents</h3>
+  <div class="ex"><h4>Deux paiements de 1 000 $ en retard (il y a 11 et 18 mois), 6 % composé mensuellement</h4>
+    $$X = 1\,000 \times 1{,}005^{11} + 1\,000 \times 1{,}005^{18}$$
+    $$X = 1\,056{,}40 + 1\,093{,}93 = 2\,150{,}33\ \$$$</div>
+  <div class="ex"><h4>Un paiement unique dans 2 ans pour 10 000 $ (dans 1 an) et 10 000 $ (dans 4 ans), 3 % composé mensuellement</h4>
+    $$X = 10\,000 \times 1{,}0025^{12} + 10\,000 \times 1{,}0025^{-24}$$
+    $$X = 10\,304{,}16 + 9\,418{,}35 = 19\,722{,}51\ \$$$</div>
+  <div class="ex"><h4>Prêt de 3 000 $ remboursé par 3 paiements égaux à 3, 6 et 9 mois, 6 % composé mensuellement</h4>
+    $$x \cdot 1{,}005^{-3} + x \cdot 1{,}005^{-6} + x \cdot 1{,}005^{-9} = 3\,000$$
+    $$2{,}911772\,x = 3\,000 \;\Rightarrow\; x = 1\,030{,}30\ \$$$</div>
+
+  <h3>Placements</h3>
+  <div class="ex"><h4>CPG indexé contre CPG fixe (1 000 $, 5 ans)</h4>
+    $$VF_{\text{indexé}} = 1\,000 \times 1{,}012 \times 1{,}015 \times 1{,}02 \times 1{,}025 \times 1{,}043 = 1\,120{,}10\ \$$$
+    $$VF_{\text{fixe}} = 1\,000 \times 1{,}023^{5} = 1\,120{,}41\ \$$$
+    <p>Le CPG fixe rapporte 0,31 $ de plus.</p></div>
+  <div class="ex"><h4>Obligation strip : 10 000 $ dans 15,5 ans, 3,5 % composé semestriellement</h4>
+    $$VA = 10\,000 \times 1{,}0175^{-31} = 5\,840{,}27\ \$$$</div>
+  <div class="ex"><h4>Billet à ordre : 3 500 $ sur 5 ans à 11 % semestriel, vendu après 21 mois à 10 % trimestriel</h4>
+    <p>Étape 1, valeur à l'échéance :</p>$$VF = 3\,500 \times 1{,}055^{10} = 5\,978{,}51\ \$$$
+    <p>Étape 2, prix de vente (il reste 13 trimestres) :</p>$$VA = 5\,978{,}51 \times 1{,}025^{-13} = 4\,336{,}93\ \$$$</div>
+  <div class="ex"><h4>Inflation : garder le pouvoir d'achat de 50 000 $ dans 20 ans à 2,5 %</h4>
+    $$VF = 50\,000 \times 1{,}025^{20} = 81\,930{,}82\ \$$$
+    <p>Arrondi à la centaine : <span class="result">81 900 $</span></p></div>
+
+  <h2 id="s2-methode">Méthode et pièges</h2>
+  <ol>
+    <li>Trace une ligne du temps : place VA, VF, le taux et la durée.</li>
+    <li>Repère l'inconnue (VF, VA, r ou n) et prends la formule qui va avec.</li>
+    <li>Convertis le taux annuel en taux par période \(i\) et la durée en nombre de périodes \(t\).</li>
+    <li>Calcule, puis vérifie : une VF est toujours plus grande que la VA.</li>
+  </ol>
+  <ul>
+    <li>Taux toujours en décimales (6 % = 0,06).</li>
+    <li>\(i\) et \(t\) dans la même unité (mois avec mois, trimestres avec trimestres).</li>
+    <li>Vers le futur on multiplie, vers aujourd'hui on divise.</li>
+    <li>Taux qui change : calcul en étapes, le résultat de l'étape 1 devient le départ de l'étape 2.</li>
+    <li>Arrondir seulement à la fin.</li>
+  </ul>
+
+  <h2 id="s2-exos">Exercices (inventés, pas tirés des diapos)</h2>
+  <details><summary>1. 8 000 $ placés 6 ans à 4 % composé trimestriellement. Valeur future ?</summary>
+    <div class="answer">$$VF = 8\,000 \times 1{,}01^{24} = 10\,157{,}88\ \$$$</div></details>
+  <details><summary>2. Combien placer aujourd'hui pour avoir 15 000 $ dans 7 ans à 5 % ?</summary>
+    <div class="answer">$$VA = \frac{15\,000}{1{,}05^{7}} = 10\,660{,}22\ \$$$</div></details>
+  <details><summary>3. 2 000 $ deviennent 3 000 $ en 6 ans. Quel taux annuel ?</summary>
+    <div class="answer">$$r = \left(\frac{3\,000}{2\,000}\right)^{1/6} - 1 = 6{,}99\ \%$$</div></details>
+  <details><summary>4. En combien d'années une somme double-t-elle à 8 % ?</summary>
+    <div class="answer">$$n = \frac{\ln 2}{\ln 1{,}08} = 9{,}01\ \text{ans}$$<p>La règle de 72 donne 72 ÷ 8 = 9 ans.</p></div></details>
+  <details><summary>5. 1 000 $ sur 3 ans : 12 % composé mensuellement ou 12,5 % composé annuellement ?</summary>
+    <div class="answer">$$1\,000 \times 1{,}01^{36} = 1\,430{,}77\ \$$$$$1\,000 \times 1{,}125^{3} = 1\,423{,}83\ \$$$<p>Le 12 % mensuel est meilleur.</p></div></details>
+  <details><summary>6. Tu dois 2 000 $ dans 6 mois et 3 000 $ dans 18 mois. À 6 % composé mensuellement, combien payer aujourd'hui ?</summary>
+    <div class="answer">$$X = 2\,000 \times 1{,}005^{-6} + 3\,000 \times 1{,}005^{-18} = 4\,683{,}44\ \$$$</div></details>
+</section>
+
+<!-- ===================== SÉANCES 3-4 ===================== -->
+<section class="page" id="s34">
+  <div class="toc">
+    <a href="#s34-types">Types</a><a href="#s34-formules">Formules</a>
+    <a href="#s34-exemples">Exemples</a><a href="#s34-methode">Méthode</a><a href="#s34-exos">Exercices</a>
+  </div>
+
+  <h2 id="s34-types">Reconnaître le type d'annuité</h2>
+  <p>Une annuité est une série de paiements égaux, à intervalles réguliers : un prêt, un plan d'épargne, un loyer.</p>
+  <table>
+    <tr><th>Type</th><th>Quand tombe le paiement ?</th><th>Mots-clés</th></tr>
+    <tr><td>Ordinaire</td><td>À la fin de chaque période</td><td>« à la fin de chaque mois »</td></tr>
+    <tr><td>Due</td><td>Au début de chaque période</td><td>« au début », « tout de suite », loyer, bail</td></tr>
+    <tr><td>Différée</td><td>Après une période d'attente \(d\)</td><td>« le premier paiement aura lieu dans 5 ans »</td></tr>
+    <tr><td>Perpétuelle</td><td>Pour toujours</td><td>« chaque année, éternellement », bourse, chaire</td></tr>
+  </table>
+  <p>Notations : \(PMT\) = paiement régulier · \(i\) = taux par période · \(n\) = nombre de paiements · \(d\) = périodes d'attente. VP et VA désignent la même chose.</p>
+  <div class="note">Annuité <b>simple</b> : paiements et capitalisation à la même fréquence. Sinon, annuité <b>générale</b>. Une rente perpétuelle n'a pas de valeur future (elle serait infinie).</div>
+
+  <h2 id="s34-formules">Formules</h2>
+  <h3>Annuité ordinaire (paiements en fin de période)</h3>
+  <div class="grid">
+    <div class="card"><h4>Valeur future</h4><p class="when">Combien on aura à la fin.</p>
+      $$VF = PMT \times \frac{(1+i)^n - 1}{i}$$</div>
+    <div class="card"><h4>Valeur actuelle</h4><p class="when">Ce que valent tous les paiements aujourd'hui.</p>
+      $$VA = PMT \times \frac{1 - (1+i)^{-n}}{i}$$</div>
+    <div class="card"><h4>Paiement à partir de VF</h4><p class="when">Combien épargner par période.</p>
+      $$PMT = \frac{VF \times i}{(1+i)^n - 1}$$</div>
+    <div class="card"><h4>Paiement à partir de VA</h4><p class="when">Mensualité d'un prêt.</p>
+      $$PMT = \frac{VA \times i}{1 - (1+i)^{-n}}$$</div>
+    <div class="card"><h4>Nombre de paiements (VF)</h4><p class="when">Combien de versements pour atteindre VF.</p>
+      $$n = \frac{\ln\left(1 + \dfrac{i \times VF}{PMT}\right)}{\ln(1+i)}$$</div>
+    <div class="card"><h4>Nombre de paiements (VA)</h4><p class="when">Combien de paiements pour rembourser VA.</p>
+      $$n = \frac{-\ln\left(1 - \dfrac{i \times VA}{PMT}\right)}{\ln(1+i)}$$</div>
+  </div>
+
+  <h3>Annuité due (paiements en début de période)</h3>
+  <p>On prend la formule ordinaire et on multiplie par \((1+i)\).</p>
+  <div class="grid">
+    <div class="card"><h4>Valeur future due</h4>
+      $$VF_{due} = PMT \times \frac{(1+i)^n - 1}{i} \times (1+i)$$</div>
+    <div class="card"><h4>Valeur actuelle due</h4>
+      $$VA_{due} = PMT \times \frac{1 - (1+i)^{-n}}{i} \times (1+i)$$</div>
+    <div class="card"><h4>Paiement (due)</h4>
+      $$PMT = \frac{VA_{due} \times i}{\big(1 - (1+i)^{-n}\big)(1+i)}$$</div>
+    <div class="card"><h4>Nombre de paiements (due)</h4>
+      $$n = \frac{-\ln\left(1 - \dfrac{i \times VA_{due}}{PMT(1+i)}\right)}{\ln(1+i)}$$</div>
+  </div>
+
+  <h3>Annuité différée (2 étapes)</h3>
+  <div class="grid">
+    <div class="card"><h4>Étape 1</h4><p class="when">VA de l'annuité, une période avant le 1<sup>er</sup> paiement.</p>
+      $$VA_1 = PMT \times \frac{1 - (1+i)^{-n}}{i}$$</div>
+    <div class="card"><h4>Étape 2</h4><p class="when">On ramène à aujourd'hui sur les \(d\) périodes d'attente.</p>
+      $$VA_2 = \frac{VA_1}{(1+i)^{d}}$$</div>
+  </div>
+
+  <h3>Rente perpétuelle</h3>
+  <div class="grid">
+    <div class="card"><h4>Ordinaire</h4><p class="when">1<sup>er</sup> paiement dans une période.</p>
+      $$VA = \frac{PMT}{i}$$</div>
+    <div class="card"><h4>Due</h4><p class="when">1<sup>er</sup> paiement tout de suite.</p>
+      $$VA_{due} = \frac{PMT}{i} + PMT$$</div>
+    <div class="card"><h4>Différée</h4><p class="when">On actualise \(PMT/i\) sur l'attente.</p>
+      $$VA = \frac{PMT / i}{(1+i)^{d}}$$</div>
+  </div>
+  <div class="note">Juste valeur marchande = VA de tous les paiements à venir (+ VA d'une somme finale s'il y en a une). Solde d'un prêt = VA des paiements qui restent.</div>
+
+  <h2 id="s34-exemples">Exemples des diapos (corrigés)</h2>
+
+  <h3>Annuité ordinaire – valeur future</h3>
+  <div class="ex"><h4>4 versements de 1 000 $ tous les 6 mois, 8 % semestriel (\(i = 4\ \%\))</h4>
+    <p>Paiement par paiement :</p>
+    $$\begin{aligned} VF &= 1\,000 + 1\,000(1{,}04) \\ &\quad + 1\,000(1{,}04)^2 + 1\,000(1{,}04)^3 \end{aligned}$$
+    $$VF = 4\,246{,}46\ \$$$
+    <p>Avec la formule :</p>
+    $$VF = 1\,000 \times \frac{1{,}04^{4} - 1}{0{,}04} = 4\,246{,}46\ \$$$</div>
+  <div class="ex"><h4>Rob : 200 $ en fin de mois pendant 10 ans, 6 % mensuel (\(i = 0{,}5\ \%\), \(n = 120\))</h4>
+    $$VF = 200 \times \frac{1{,}005^{120} - 1}{0{,}005} = 32\,775{,}87\ \$$$</div>
+  <div class="ex"><h4>Ellen : 10 000 $ par an pendant 30 ans à 10 %</h4>
+    $$VF = 10\,000 \times \frac{1{,}10^{30} - 1}{0{,}10} = 1\,644\,940\ \$$$
+    <p>Soit environ <span class="result">1,645 million $</span></p></div>
+  <div class="ex"><h4>Changement de taux : 600 $ tous les 6 mois pendant 16 ans (3,5 % puis 5 %)</h4>
+    <p>Étape 1, les 11 premiers paiements à \(i = 1{,}75\ \%\) :</p>
+    $$VF_1 = 600 \times \frac{1{,}0175^{11} - 1}{0{,}0175} = 7\,208{,}91\ \$$$
+    <p>Étape 2, ce montant grandit encore 21 semestres à 2,5 % :</p>
+    $$VF_2 = 7\,208{,}91 \times 1{,}025^{21} = 12\,107{,}95\ \$$$
+    <p>Étape 3, les 21 derniers paiements :</p>
+    $$VF_3 = 600 \times \frac{1{,}025^{21} - 1}{0{,}025} = 16\,309{,}97\ \$$$
+    $$VF = 12\,107{,}95 + 16\,309{,}97 = 28\,417{,}92\ \$$$</div>
+
+  <h3>Annuité ordinaire – valeur actuelle</h3>
+  <div class="ex"><h4>500 $ par trimestre pendant 10 ans, 8 % trimestriel (\(i = 2\ \%\), \(n = 40\))</h4>
+    $$VA = 500 \times \frac{1 - 1{,}02^{-40}}{0{,}02} = 13\,677{,}74\ \$$$</div>
+  <div class="ex"><h4>Prix d'une annuité : 1 000 $ par mois pendant 20 ans, 6 % mensuel</h4>
+    $$VA = 1\,000 \times \frac{1 - 1{,}005^{-240}}{0{,}005} = 139\,580{,}77\ \$$$</div>
+  <div class="ex"><h4>50 $ tous les 6 mois pendant 17 ans + 1 000 $ à la fin, 8,5 % semestriel</h4>
+    $$VA = 50 \times \frac{1 - 1{,}0425^{-34}}{0{,}0425} + 1\,000 \times 1{,}0425^{-34}$$
+    $$VA = 890{,}72 + 242{,}89 = 1\,133{,}61\ \$$$</div>
+  <div class="ex"><h4>Prêt : 249,10 $ par mois sur 5 ans, 9 % mensuel (\(i = 0{,}75\ \%\))</h4>
+    <p>a) Montant emprunté :</p>
+    $$VA = 249{,}10 \times \frac{1 - 1{,}0075^{-60}}{0{,}0075} = 11\,999{,}99\ \$$$
+    <p>b) Solde après le 17<sup>e</sup> paiement (43 restants) :</p>
+    $$\text{Solde} = 249{,}10 \times \frac{1 - 1{,}0075^{-43}}{0{,}0075} = 9\,126{,}76\ \$$$</div>
+
+  <h3>Annuité due</h3>
+  <div class="ex"><h4>Rob, versements en début de mois</h4>
+    $$VF_{due} = 32\,775{,}87 \times 1{,}005 = 32\,939{,}75\ \$$$</div>
+  <div class="ex"><h4>500 $ par trimestre en début de période, 10 ans, 8 % trimestriel</h4>
+    $$VA_{due} = 13\,677{,}74 \times 1{,}02 = 13\,951{,}29\ \$$$</div>
+
+  <h3>Annuité différée</h3>
+  <div class="ex"><h4>Fonds Templeton : 12 retraits de 3 000 $ par trimestre, le 1<sup>er</sup> dans 5 ans et un quart, 7,2 % trimestriel (\(i = 1{,}8\ \%\))</h4>
+    $$VA_1 = 3\,000 \times \frac{1 - 1{,}018^{-12}}{0{,}018} = 32\,119{,}23\ \$$$
+    <p>Avec \(d = 21\) comme sur la diapo :</p>
+    $$VA_2 = \frac{32\,119{,}23}{1{,}018^{21}} = 22\,083{,}19\ \$$$
+    <div class="note">À vérifier avec ta prof : \(VA_1\) se situe une période avant le premier retrait (trimestre 20). On attendrait \(d = 20\), soit 22 480,69 $. Pour l'examen, suis sa convention.</div></div>
+
+  <h3>Rentes perpétuelles</h3>
+  <div class="ex"><h4>Bourse Rich : 1 000 $ par an pour toujours à 4 %</h4>
+    <p>a) Premier versement dans un an :</p>$$VA = \frac{1\,000}{0{,}04} = 25\,000\ \$$$
+    <p>b) Premier versement tout de suite :</p>$$VA_{due} = \frac{1\,000}{0{,}04} + 1\,000 = 26\,000\ \$$$</div>
+  <div class="ex"><h4>Gala : 30 000 $ par an pour toujours à 8 %</h4>
+    <p>Premier gala dans un an :</p>$$VA = \frac{30\,000}{0{,}08} = 375\,000\ \$$$
+    <p>Premier gala dans 2 ans (perpétuité différée) :</p>$$VA = \frac{375\,000}{1{,}08} = 347\,222\ \$$$</div>
+  <div class="ex"><h4>Chaire de professeur : 100 000 $ par an pour toujours à 4 %</h4>
+    $$VA = \frac{100\,000}{0{,}04} = 2\,500\,000\ \$$$</div>
+
+  <h2 id="s34-methode">Méthode et pièges</h2>
+  <ol>
+    <li>Trace la ligne du temps et place chaque paiement.</li>
+    <li>Identifie le type : ordinaire, due, différée ou perpétuelle.</li>
+    <li>Calcule \(i\) (taux annuel ÷ périodes par an) et \(n\) (nombre total de paiements).</li>
+    <li>VF si on accumule jusqu'à la fin ; VA si on cherche un prix, un capital ou un solde.</li>
+    <li>Ajuste : \(\times(1+i)\) si due ; \(\div(1+i)^d\) si différée.</li>
+  </ol>
+  <ul>
+    <li>« Au début » ou « tout de suite » = annuité due.</li>
+    <li>Toujours diviser le taux annuel pour avoir le taux par période.</li>
+    <li>Différée : \(VA_1\) se trouve une période avant le premier paiement, compte bien \(d\).</li>
+    <li>Somme finale en plus des paiements : ajoute sa VA à part.</li>
+    <li>Solde d'un prêt = VA des paiements restants.</li>
+  </ul>
+
+  <h2 id="s34-exos">Exercices (inventés, pas tirés des diapos)</h2>
+  <details><summary>1. 150 $ en fin de mois pendant 5 ans à 4,8 % composé mensuellement. Valeur future ?</summary>
+    <div class="answer">$$VF = 150 \times \frac{1{,}004^{60} - 1}{0{,}004} = 10\,149{,}03\ \$$$</div></details>
+  <details><summary>2. Prêt auto de 20 000 $ sur 4 ans à 6 % composé mensuellement. Mensualité ?</summary>
+    <div class="answer">$$PMT = \frac{20\,000 \times 0{,}005}{1 - 1{,}005^{-48}} = 469{,}70\ \$$$</div></details>
+  <details><summary>3. Loyer de 1 200 $ en début de mois pendant 2 ans à 3 % composé mensuellement. Valeur actuelle ?</summary>
+    <div class="answer">$$VA_{due} = 1\,200 \times \frac{1 - 1{,}0025^{-24}}{0{,}0025} \times 1{,}0025 = 27\,988{,}97\ \$$$</div></details>
+  <details><summary>4. Combien de versements de 500 $ en fin de mois pour atteindre 30 000 $ à 6 % composé mensuellement ?</summary>
+    <div class="answer">$$n = \frac{\ln\left(1 + \dfrac{0{,}005 \times 30\,000}{500}\right)}{\ln 1{,}005} = 52{,}6$$<p>Il faut 53 versements.</p></div></details>
+  <details><summary>5. 5 000 $ par an pendant 10 ans, 1<sup>er</sup> paiement dans 6 ans, à 6 %. Valeur aujourd'hui ?</summary>
+    <div class="answer">$$VA_1 = 5\,000 \times \frac{1 - 1{,}06^{-10}}{0{,}06} = 36\,800{,}44\ \$$$$$VA_2 = \frac{36\,800{,}44}{1{,}06^{5}} = 27\,499{,}43\ \$$$</div></details>
+  <details><summary>6. Bourse de 2 000 $ par an pour toujours à 5 %, 1<sup>er</sup> versement dans 4 ans. Combien placer aujourd'hui ?</summary>
+    <div class="answer">$$\frac{2\,000}{0{,}05} = 40\,000\ \$\ \text{(à l'année 3)}$$$$VA = \frac{40\,000}{1{,}05^{3}} = 34\,553{,}50\ \$$$</div></details>
+</section>
+
+</main>
+<footer>Fiches de révision · Gestion financière</footer>
+
+<script>
+  // Réduit automatiquement les formules trop larges pour l'écran
+  function fitMath() {
+    document.querySelectorAll('.page.active .katex-display').forEach(function (d) {
+      var k = d.querySelector('.katex'); if (!k) return;
+      var size = 1.21; k.style.fontSize = '';
+      for (var step = 0; step < 8 && k.scrollWidth > d.clientWidth + 1 && size > 0.5; step++) {
+        size = Math.max(size * (d.clientWidth / k.scrollWidth) * 0.97, 0.5);
+        k.style.fontSize = size + 'em';
+      }
+    });
+  }
+  window.addEventListener('load', function () { setTimeout(function () { if (window.renderMathInElement) fitMath(); }, 300); });
+  window.addEventListener('resize', function () { if (window.renderMathInElement) fitMath(); });
+  document.querySelectorAll('nav.tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('nav.tabs button').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.page).classList.add('active');
+      window.scrollTo(0, 0);
+      if (window.renderMathInElement) fitMath();
+    });
+  });
+</script>
+</body>
+</html>
