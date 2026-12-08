@@ -134,6 +134,33 @@ textarea{font:inherit;font-size:16px;background:var(--surface);color:var(--fg);b
 .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .kwi{font-size:.82rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);background:var(--surface)}
 .kwi.ok{border-color:var(--good);color:var(--good);background:var(--good-bg)}
+.stickybar{position:sticky;top:66px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 6px 16px -12px rgba(0,0,0,.35)}
+@media(max-width:600px){.stickybar{top:108px}}
+.tocpart{font-size:.78rem;font-weight:600;color:var(--muted);padding:14px 12px 4px;text-transform:none}
+.tocpart:first-child{padding-top:0}
+@media(max-width:860px){.tocpart{display:none}}
+.dsq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.dsq h3{margin:10px 0 12px;font-size:1.08rem;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.lv1{border-color:var(--good)!important;color:var(--good)!important}
+.lv2{border-color:#a85f00!important;color:#a85f00!important}
+.lv3{border-color:#b3261e!important;color:#b3261e!important}
+.bar{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+.bar label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.bar input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.bar .p{flex:none;font-weight:600;min-width:3.2em}
+.bar label.on{border-color:var(--good);background:var(--good-bg)}
+.scorebig{font-size:1.6rem;font-weight:700}
+.dsnav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.dsnav button{min-width:40px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:.85rem}
+.dsnav button[aria-current="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.dsnav button.g{background:var(--good-bg);border-color:var(--good)}
+.dsnav button.m{background:#f6e7cc;border-color:#a85f00;color:#5c3500}
+.dsnav button.b{background:#f7dcd9;border-color:#b3261e;color:#6b1610}
+.timer{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.timer.late{color:#b3261e}
+details.method{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px}
+details.method summary{cursor:pointer;font-weight:600}
 .chip2{background:var(--surface2);border-radius:6px;padding:4px 10px;font-size:.88rem;color:var(--fg)}
 </style>
 
@@ -142,7 +169,8 @@ textarea{font:inherit;font-size:16px;background:var(--surface);color:var(--fg);b
   <nav role="tablist" aria-label="Rubriques">
     <button role="tab" id="tab-cours" data-view="cours" aria-selected="true">Cours</button>
     <button role="tab" id="tab-connaissances" data-view="connaissances" aria-selected="false">Connaissances</button>
-    <button role="tab" id="tab-quiz" data-view="quiz" aria-selected="false">Quiz et exos</button>
+    <button role="tab" id="tab-quiz" data-view="quiz" aria-selected="false">QCM</button>
+    <button role="tab" id="tab-ds" data-view="ds" aria-selected="false">Entraînement DS</button>
     <button role="tab" id="tab-evaluation" data-view="evaluation" aria-selected="false">Évaluation</button>
   </nav>
 </div></header>
@@ -151,6 +179,7 @@ textarea{font:inherit;font-size:16px;background:var(--surface);color:var(--fg);b
   <section id="view-cours"></section>
   <section id="view-connaissances" hidden></section>
   <section id="view-quiz" hidden></section>
+  <section id="view-ds" hidden></section>
   <section id="view-evaluation" hidden></section>
 </main>
 
@@ -169,7 +198,7 @@ const fr=(n,d=2)=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:0,maxi
 const frFix=(n,d=2)=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
 
 /* ---------- données : chapitres (d'après le document Word du cours uniquement) ---------- */
-const CH=[
+const CH_A=[
 {id:1,t:"La monnaie : fonctions et création",html:`
 <p class="lead">Les rappels indispensables : à quoi sert la monnaie, qui la crée, et jusqu’où.</p>
 <div class="callout"><b>Évaluation.</b> 2 DS : un sur le chapitre 1, un sur le chapitre 2, avec des questions à réponse courte. Puis un examen de 1 h 30, plus développé. Il faut savoir <b>expliquer la logique</b> de chaque mécanisme.</div>
@@ -352,7 +381,7 @@ const CH=[
 ];
 
 /* ---------- données : cartes (id, chapitre, question, réponse) ---------- */
-const CARDS=[
+const CARDS_A=[
 [1,1,"Comment est organisée l’évaluation ?","2 DS à réponse courte (un sur le chapitre 1, un sur le chapitre 2), puis un examen de 1 h 30 plus développé."],
 [2,1,"Quelles sont les trois fonctions de la monnaie ?","Unité de compte, réserve de valeur, intermédiaire des échanges (et moyen de paiement)."],
 [3,1,"Pourquoi la monnaie est-elle une bonne réserve de valeur ?","Parce que c’est l’actif le plus liquide : il se transforme immédiatement en moyen de paiement."],
@@ -446,7 +475,7 @@ const CARDS=[
 ].map(([id,ch,q,a])=>({id,ch,q,a}));
 
 /* ---------- données : QCM [chapitre, question, choix, bonne réponse (index 0), explication] ---------- */
-const QCM=[
+const QCM_A=[
 [1,"Laquelle n’est PAS une fonction de la monnaie ?",["Facteur de production","Unité de compte","Réserve de valeur","Intermédiaire des échanges"],0,"Les trois fonctions : unité de compte, réserve de valeur, intermédiaire des échanges."],
 [1,"La liquidité d’un actif, c’est…",["sa facilité à se transformer en monnaie","son rendement","son risque","sa durée"],0,"Facilité et rapidité de conversion en monnaie."],
 [1,"Payer ses impôts illustre la monnaie comme…",["moyen de paiement","unité de compte","réserve de valeur","marchandise"],0,"Une transaction sans échange : la monnaie règle une dette."],
@@ -516,43 +545,507 @@ const QCM=[
 [9,"L’innovation des cryptomonnaies est…",["l’émission décentralisée, sans politique monétaire","la création par la BCE","le papier-monnaie","le crédit bancaire"],0,"Produit de l’innovation technique."]
 ].map(([ch,q,o,a,e])=>({ch,q,o,a,e}));
 
-/* ---------- questions de DS (réponse courte) : [chapitre, question, réponse type, mots-clés attendus] ---------- */
-const DS=[
-[1,"Citez et expliquez les trois fonctions de la monnaie.","Unité de compte (étalon de valeur) ; réserve de valeur (épargne, car actif le plus liquide) ; intermédiaire des échanges (évite la double coïncidence du troc), et plus largement moyen de paiement (impôts).",["unité de compte","réserve de valeur","intermédiaire","liquidité|liquid","double coïncidence"]],
-[1,"Qui crée la monnaie aujourd’hui ?","Les banques commerciales créent la monnaie bancaire, scripturale, en accordant des crédits ; la BCE crée la monnaie centrale (billets et réserves des banques). L’initiative vient des banques commerciales.",["banques commerciales","crédit","BCE","monnaie centrale","scriptural"]],
-[1,"Expliquez la formule « les crédits font les dépôts ».","Quand la banque accorde un crédit, elle crédite le compte du client : le dépôt naît du crédit. La monnaie est créée par une simple écriture, à partir de rien.",["crédit","dépôt","écriture","à partir de rien"]],
-[1,"Pourquoi la monnaie bancaire ne circule-t-elle pas dans toute l’économie ?","Elle ne circule qu’entre clients d’une même banque (circuit bancaire). Pour payer un client d’une autre banque, elle est détruite et remplacée par un transfert de monnaie centrale.",["circuit bancaire","même banque","monnaie centrale","interbancaire"]],
-[1,"Existe-t-il une limite à la création monétaire des banques ?","Oui : l’accès à la monnaie centrale, nécessaire pour les retraits en espèces et les paiements interbancaires.",["monnaie centrale","retrait","interbancaire"]],
-[2,"Opposez neutralité et non-neutralité de la monnaie.","Neutre : simple étiquette, plus de monnaie ne fait que monter les prix (inflation). Non neutre (Keynes) : carburant, elle stimule achats et investissements, donc production et emploi, au moins à court terme.",["étiquette","inflation","Keynes","production","emploi"]],
-[3,"Pourquoi n’y a-t-il pas de banque dans un marché en CPP ?","En CPP, ACF et ABF se rencontrent directement et l’échange est optimal : il n’y a pas de défaillance à corriger. La banque gênerait le libre-échange et pourrait influencer les prix.",["CPP","ACF","ABF","optimum","défaillance"]],
-[3,"Distinguez finance directe et finance indirecte.","Directe : ACF et ABF se rencontrent sur le marché, avec au plus un courtier (intermédiation hors bilan). Indirecte : un intermédiaire financier s’interpose et porte la créance à son bilan (intermédiation de bilan).",["hors bilan","de bilan","courtier","intermédiaire"]],
-[3,"Quelles défaillances de marché justifient les banques dans l’approche standard ?","L’asymétrie d’information (et l’aléa moral), les coûts de transaction et l’imparfaite liquidité des marchés.",["asymétrie","aléa moral","coûts de transaction","liquidité"]],
-[3,"Citez les cinq conditions de la concurrence pure et parfaite.","Atomicité, homogénéité du produit, fluidité (libre entrée et sortie), transparence de l’information, mobilité des facteurs de production.",["atomicité","homogénéité","fluidité","transparence","mobilité"]],
-[4,"Qu’est-ce que la transformation des échéances et quel risque comporte-t-elle ?","Gurley et Shaw : la banque collecte des ressources courtes (ACF) et prête à moyen et long terme (ABF). Risque de ruée bancaire si les déposants perdent confiance, ce qui la discipline.",["Gurley","Shaw","court terme","long terme","ruée"]],
-[4,"Comment la banque réduit-elle l’asymétrie d’information ?","Elle connaît les ressources et les moyens de paiement de ses clients et produit de l’information au quotidien. Elle réduit la sélection adverse et le rationnement du crédit (Akerlof).",["information","sélection adverse","rationnement","Akerlof"]],
-[4,"Qu’est-ce que le contrôle délégué ?","La banque surveille le débiteur au nom des créanciers pendant toute la relation, sans attendre le défaut. Elle est plus efficace qu’un agent seul grâce aux économies d’échelle.",["au nom","créanciers","surveillance|surveill","économies d’échelle"]],
-[4,"La montée des marchés depuis les années 1980 a-t-elle réduit le rôle des banques ?","Non : pas de désintermédiation, les banques vont sur les marchés pour leurs clients. Selon Allen et Santomero, elles sont devenues spécialistes des risques (négoce, accès au marché). Leur rôle a changé sans se réduire.",["désintermédiation","Allen","Santomero","risque","changé"]],
-[5,"Pourquoi les post-keynésiens jugent-ils les banques indispensables ?","Parce qu’elles créent la monnaie qui finance la production avant tout échange (économie de production). Sans crédit, pas de salaires, donc pas de production ; c’est vrai même sur un marché parfait.",["création monétaire","production","salaire","marché parfait"]],
-[5,"Décrivez le processus de financement selon les PK.","Anticipations des firmes, plans de production (demande effective), demande de crédit et création monétaire, flux de monnaie devenu revenu (consommé, investi, épargné), puis la banque, comme IF, finance les besoins résiduels.",["anticipation","demande effective","crédit","revenu","besoins résiduels"]],
-[5,"Rôle premier et rôle final de la banque chez les PK ?","Rôle premier : création monétaire (financer la production). Rôle final, secondaire : intermédiaire financier pour l’épargne non dépensée.",["création monétaire","intermédiaire","secondaire"]],
-[5,"Pourquoi l’offre de monnaie est-elle endogène chez les PK ?","Elle est déterminée par les demandes de crédit des agents non bancaires ; la banque répond, son rôle est passif.",["demande","agents non bancaires","passif"]],
-[6,"L’offre de monnaie est-elle totalement endogène ?","Les horizontalistes disent oui. Mais la banque doit se procurer de la monnaie centrale pour rester liquide ; elle peut refuser un projet solvable. L’offre dépend de la demande et de la liquidité des banques.",["horizontaliste","monnaie centrale","liquidité|liquid","solvabilité|solvab"]],
-[6,"Qui fixe la quantité de monnaie et le taux d’intérêt, selon les approches ?","Standard : la BC fixe la quantité, le marché fait le taux. Horizontalistes : la BC fixe le taux, la demande fait la quantité.",["quantité","taux","BC","horizontaliste"]],
-[7,"Pourquoi l’économie fordiste entre-t-elle en crise ?","Fin des années 1960, les gains de productivité ralentissent, le profit baisse ; on monte les prix pour payer les salaires, d’où l’inflation et la stagflation des années 1970.",["productivité","profit","inflation","stagflation"]],
-[7,"Comment la finance relance-t-elle la croissance après le fordisme ?","Les salaires deviennent des coûts à réduire ; la demande est soutenue par des marchés financiers liquides et l’effet richesse (la consommation dépend aussi du patrimoine).",["coût","marchés financiers","effet richesse","patrimoine"]],
-[7,"En quoi les subprimes sont-ils le paroxysme de la financiarisation ?","On prêtait sans regarder les revenus, sur la valeur future de la maison ; les banques ont titrisé ces crédits et les ont vendus sur les marchés.",["valeur future","revenu","titrisation|titris","marché"]],
-[8,"Qu’est-ce qu’une banque systémique et quel problème pose-t-elle ?","Une banque trop grosse pour faire faillite (too big to fail). Elle crée une distorsion de concurrence (refinancement moins cher) et ses pertes sont socialisées alors que ses gains sont privatisés. En 2016, 30 d’entre elles = 65 % du PIB mondial.",["too big to fail","distorsion","pertes socialisées|socialis","65"]],
-[8,"Qu’est-ce que le shadow banking ?","L’intermédiation financière non bancaire : non réglementée, sans accès direct au refinancement de la BC, mais centrale pour la liquidité des marchés.",["non bancaire","réglementation|réglement","banque centrale","liquidité"]],
-[9,"Fintech et big tech : quelles différences ?","Fintech : innovantes et agiles, mais petites et peu informées ; elles grignotent les activités annexes. Big tech : géantes, très informées, moins régulées (Apple Pay).",["agilité|agil","taille","information","régulation|régul"]],
-[9,"Le bitcoin est-il une monnaie ?","Ce n’est pas une marchandise d’échange ni un actif financier (la dette de personne). Il permet des paiements, mais on doute qu’il puisse concurrencer les monnaies souveraines.",["dette de personne","paiement","souverain"]]
-].map(([ch,q,a,k],i)=>({id:i+1,ch,q,a,k}));
+
+/* ---------- chapitre 2 du cours (fusion des deux documents Word) ---------- */
+const CH_B=[
+{id:7,part:2,t:"Keynes face aux classiques",html:`
+<p class="lead">Le chapitre 2 s’ouvre sur l’opposition entre Keynes et les classiques. Elle explique pourquoi l’économie bascule dans les années 1980.</p>
+<h3>Le taux d’intérêt</h3>
+<ul><li><b>Keynes :</b> le taux d’intérêt est le <b>prix de la renonciation à la liquidité</b>. Chaque agent choisit sous quelle forme détenir son épargne, de la plus liquide (la monnaie) à la moins liquide.</li>
+<li>C’est ce choix, la <b>préférence pour la liquidité</b>, qui fait varier le taux. Plus l’agent tient à la liquidité, plus il faut le rémunérer pour qu’il y renonce : le taux est plus élevé.</li>
+<li><b>Les classiques :</b> le taux d’intérêt est lié à la <b>quantité d’épargne</b>. Épargne et taux d’intérêt vont de pair.</li></ul>
+<h3>L’épargne</h3>
+<div class="tablebox"><table><tr><th></th><th>Classiques</th><th>Keynes</th></tr>
+<tr><td>Nature de l’épargne</td><td>Un choix, lié au taux d’intérêt</td><td>Un <b>résidu</b> : ce qui reste après avoir consommé. Ce n’est pas un choix.</td></tr>
+<tr><td>Ce qui fixe le taux</td><td>La quantité d’épargne</td><td>La préférence pour la liquidité</td></tr></table></div>
+<h3>Le chômage et les salaires</h3>
+<div class="tablebox"><table><tr><th></th><th>Classiques (orthodoxes)</th><th>Keynes</th></tr>
+<tr><td>Cause du chômage</td><td>Sur le marché du travail, l’offre dépasse la demande : le salaire est <b>trop élevé</b></td><td>Une <b>demande insuffisante</b></td></tr>
+<tr><td>Remède</td><td>Laisser le marché jouer : le salaire baisse</td><td>Soutenir la demande. Baisser les salaires <b>aggrave la crise</b> : moins de demande, pas d’embauche, moins de production</td></tr>
+<tr><td>Premier déterminant de la production</td><td>Le coût du travail</td><td>La <b>demande</b> ; le salaire est secondaire</td></tr>
+<tr><td>Confiance dans le marché</td><td>Oui</td><td>Non : le fonctionnement normal d’une économie de marché conduit à des <b>dysfonctionnements</b>, d’où l’intervention de l’État</td></tr></table></div>
+<div class="callout"><b>Le lien avec la suite.</b> Les Trente Glorieuses sont une économie <b>keynésienne</b>, où l’État intervient. La mondialisation des années 1980 va à l’encontre : elle vise la <b>liberté des marchés</b> et la fin de l’interventionnisme. Ce mouvement transforme radicalement le paysage financier.</div>`},
+{id:8,part:2,t:"Du fordisme à la financiarisation",html:`
+<p class="lead">Trois transformations de l’industrie bancaire : la financiarisation, le numérique et les nouveaux acteurs, la finance verte. La financiarisation des années 1980-1990 est la principale.</p>
+<h3>Le monde bancaire avant les années 1980</h3>
+<ul><li><b>Peu de produits sophistiqués :</b> pas de dérivés, pas d’options.</li>
+<li><b>Crédit contrôlé par l’État :</b> limites de crédit imposées, les banques ne prêtent ni n’empruntent comme elles le souhaitent.</li>
+<li><b>Opérations de change peu développées</b>, contrôle des changes.</li>
+<li>Économie <b>administrée</b> : financement à court terme auprès des banques, marchés peu liquides (peu d’intervenants). Une banque très liquide devait déposer au Trésor.</li></ul>
+<h3>Pourquoi tout change</h3>
+<ol><li>La <b>fin de la parité fixe or/dollar</b> (1971-1973).</li><li>La <b>mondialisation</b> et les <b>privatisations</b>.</li><li>Les <b>réformes financières</b>.</li><li>La <b>fin des Trente Glorieuses</b>.</li></ol>
+<h3>La crise du modèle fordiste</h3>
+<ol class="flow"><li><b>Trente Glorieuses :</b> croissance tirée par la hausse des <b>salaires réels</b>, donc de la demande. De forts <b>gains de productivité</b> permettent d’augmenter à la fois salaires et profits.</li>
+<li><b>Fin des années 1960 :</b> les gains de productivité ralentissent. On ne peut plus augmenter les salaires en préservant les profits.</li>
+<li><b>Années 1970 :</b> on monte les prix pour payer les salaires, l’inflation s’installe : c’est la <b>stagflation</b>.</li>
+<li>Les entreprises cherchent leurs profits à l’<b>extérieur</b>. Nouvelle concurrence : il faut réduire les coûts, donc les effectifs.</li>
+<li>La mondialisation entraîne toute la société, y compris les établissements financiers, qui s’internationalisent ; la législation évolue.</li></ol>
+<h3>Le basculement : de la croissance par les salaires à la croissance par la finance</h3>
+<ul><li>Dans les années 1970, le <b>salaire</b> est la question centrale. Dans les années 1980, c’est la <b>sphère financière</b> qui doit tirer la croissance. Le salaire redevient un <b>coût</b>.</li>
+<li>Les États encouragent les particuliers à <b>investir dans les entreprises privées</b>, pour compenser la baisse des salaires par des gains financiers.</li>
+<li><b>Effet richesse :</b> la consommation est une fonction croissante du revenu mais aussi du <b>patrimoine</b>.</li>
+<li><b>Paroxysme, les subprimes :</b> crédits accordés sur la valeur future de la maison, sans regarder les revenus, puis titrisés et vendus sur les marchés.</li></ul>
+<h3>Le contexte international et les idées</h3>
+<ul><li>Déséquilibres des balances des paiements, abandon des changes fixes : les pays en déficit doivent attirer des capitaux, ceux en excédent cherchent des placements. Il faut des marchés liquides et des produits variés.</li>
+<li>Remise en cause des politiques keynésiennes, essor du <b>néolibéralisme</b> : marchés efficients, donc déréglementation. Ce mouvement naît dans les années 1980, se renforce dans les années 1990 et dure <b>jusqu’en 2008</b>.</li></ul>`},
+{id:9,part:2,t:"Déréglementation et nouveaux marchés",html:`
+<p class="lead">Un avant et un après les réformes des années 1980-1990 : on passe à une croissance tirée par la finance.</p>
+<h3>Trois grands chocs</h3>
+<div class="tablebox"><table><tr><th>Choc</th><th>Contenu</th></tr>
+<tr><td>La demande</td><td>Croissance des capitaux à court terme et croissance des risques</td></tr>
+<tr><td>La déréglementation</td><td>Les marchés sont jugés efficients ; on passe du <b>delegated monitoring</b> (contrôle délégué) à l’<b>autorégulation</b></td></tr>
+<tr><td>La technologie</td><td>Nouveaux outils et nouveaux acteurs</td></tr></table></div>
+<h3>La logique de la déréglementation</h3>
+<ul><li>Idée : les <b>marchés efficients</b> seraient plus compétents que les banques pour transférer les capitaux des <b>ACF vers les ABF</b>.</li>
+<li>Le rôle central des banques est remis en cause. Leur justification (l’imperfection des marchés, l’asymétrie d’information) est vue comme un simple <b>problème d’organisation</b> qu’on peut corriger.</li>
+<li>Il faut donc donner les moyens aux marchés : <b>libre circulation des capitaux</b> (suppression des barrières), gestion des risques, et des <b>marchés complets</b>, capables de tout gérer.</li></ul>
+<div class="callout"><b>Le lien avec le chapitre 1.</b> Le delegated monitoring, c’est le contrôle délégué de l’approche standard : la banque surveille l’emprunteur au nom des créanciers. La déréglementation veut le remplacer par la discipline des marchés eux-mêmes.</div>
+<h3>De nouveaux marchés</h3>
+<ul><li><b>Le marché monétaire</b>, qui n’existait pas en France.</li>
+<li><b>Les marchés dérivés :</b> marchés à terme, options.</li>
+<li>Les banques peuvent intervenir sur tous ces compartiments : c’est la <b>banque universelle</b> (auparavant, seulement en Allemagne).</li></ul>
+<h3>Le bilan : les marchés ont-ils remplacé les banques ?</h3>
+<ul><li>La <b>capitalisation boursière</b> a bondi de 1980 à 1999 dans de nombreux pays.</li>
+<li>Mais cette hausse vient surtout de l’<b>augmentation de la valeur des actions existantes</b>, en partie financée par du crédit, ce qui nourrit l’effet richesse.</li>
+<li>Le marché <b>ne s’est pas substitué aux banques</b> autant que voulu : pas de désintermédiation, les banques vont elles-mêmes sur les marchés.</li></ul>`},
+{id:10,part:2,t:"Concurrence et marchés contestables",html:`
+<p class="lead">Avant l’arrivée des nouveaux acteurs, les marchés bancaires étaient-ils contestables ? La réponse dépend de l’activité.</p>
+<h3>Qu’est-ce qu’un marché contestable ?</h3>
+<ul><li><b>Pas de barrières</b> à l’entrée ni à la sortie.</li>
+<li>La <b>discipline de marché</b> joue, y compris sur des marchés <b>oligopolistiques</b> : la simple menace d’entrée d’un concurrent oblige les acteurs en place à se comporter comme en concurrence.</li></ul>
+<h3>Les marchés bancaires</h3>
+<div class="tablebox"><table><tr><th>Activité</th><th>Contestable ?</th><th>Pourquoi</th></tr>
+<tr><td>Banque de détail</td><td><b>Non</b></td><td>Malgré la <b>licence bancaire unique</b> et la <b>liberté d’établissement</b> dans l’UE. Les clients changeaient rarement de banque. Des changements arrivent avec les <b>banques en ligne</b>.</td></tr>
+<tr><td>Banque de gros</td><td><b>Oui</b></td><td>Les agents institutionnels en <b>excès de liquidité</b> refinancent ceux qui en <b>manquent</b>.</td></tr></table></div>
+<h3>Le développement de la concurrence</h3>
+<ul><li>Les marchés bancaires étaient peu concurrentiels : changer de banque était compliqué et sans intérêt.</li>
+<li>Mesures : <b>simplification du changement de banque</b>, arrivée de <b>banques étrangères</b> et de <b>banques en ligne</b>, <b>extension des activités</b>.</li>
+<li>Pour la banque de dépôt, la concurrence reste <b>faible</b>.</li></ul>`},
+{id:11,part:2,t:"Concentration et too big to fail",html:`
+<p class="lead">Un très fort mouvement de concentration, qui fait naître des banques trop grosses pour faire faillite.</p>
+<h3>La concentration</h3>
+<ul><li>Réduction drastique du <b>nombre de banques</b> (notamment les petites banques régionales).</li>
+<li>Les actifs combinés des grandes banques passent de <b>70 % à 250 % du PIB</b> (M. Goldstein et N. Véron, 2011, <i>Too big to fail: the transatlantic debate</i>, Bruegel).</li>
+<li><b>Pourquoi ?</b> Pour <b>réduire les coûts</b> et pour être des <b>poids lourds</b> du marché (parts de marché).</li></ul>
+<h3>Les banques too big to fail</h3>
+<div class="callout">Une banque too big to fail est une <b>banque systémique</b>. Ce n’est pas qu’elle ne <i>peut</i> pas faire faillite : elle ne <b>doit</b> pas faire faillite, car elle porte un risque pour l’ensemble du système bancaire.</div>
+<div class="tablebox"><table><tr><th>Conséquence</th><th>Explication</th></tr>
+<tr><td>Risque systémique accru</td><td><b>Aléa moral</b> : la banque sait qu’elle sera sauvée, elle prend plus de risques.</td></tr>
+<tr><td>Distorsion de concurrence</td><td>Le taux d’intérêt dépend du risque. Prêter à une banque too big to fail est moins risqué, car l’État serait derrière en garantie (exemple du Crédit Agricole). Elle se <b>refinance moins cher</b> et peut faire des offres plus compétitives.</td></tr>
+<tr><td>Perte de confiance</td><td><b>Privatisation des gains, socialisation des pertes</b> : les pertes peuvent être prises en charge par l’État.</td></tr></table></div>
+<h3>Chiffres à retenir</h3>
+<p>En 2016, 30 banques systémiques mondiales représentaient <b>65 % du PIB mondial</b>. Une dépréciation d’environ <b>5 %</b> de leurs actifs suffisait à absorber leur capital : il fallait solliciter banques centrales et gouvernements.</p>
+<p>L’intérêt économique de cette concentration reste <b>très discuté</b> (F. Lobez, 2010, « Too big to fail : gouvernance et régulation des banques », <i>Revue d’économie financière</i> n°100).</p>`},
+{id:12,part:2,t:"Internationalisation, titrisation, shadow banking",html:`
+<p class="lead">Les banques s’internationalisent et se tournent vers les marchés ; la transformation des échéances décline.</p>
+<h3>L’internationalisation</h3>
+<ul><li>Elle est l’effet de la <b>libéralisation des mouvements de capitaux</b>, et non pas essentiellement de la mondialisation du commerce de biens et services.</li>
+<li>Elle diffère selon les activités : <b>peu marquée pour la banque de détail</b>.</li>
+<li>Tendance au <b>repli depuis la crise de 2008</b>.</li></ul>
+<h3>L’essor des activités de marché</h3>
+<ul><li>La fonction de <b>transformation des échéances</b> est en <b>déclin</b>. Les innovations se multiplient.</li>
+<li>Les activités de crédit et de marché s’imbriquent : c’est la <b>titrisation</b>.</li></ul>
+<h3>La titrisation</h3>
+<ul><li>La banque <b>vend une partie de son actif</b> (ses crédits) pour se <b>refinancer</b>, ce qui lui permet aussi de <b>baisser son exigence en fonds propres</b>.</li>
+<li>Des crédits <b>illiquides</b> sont remplacés par des produits <b>très liquides et bien notés</b>.</li>
+<li>Elle passe par une institution créée pour cela, un <b>véhicule spécial</b> (<i>special purpose vehicle</i>), ou par le shadow banking.</li>
+<li>Elle <b>réduit le risque d’illiquidité</b> des actifs de la banque.</li>
+<li>On passe d’un modèle <b>originate to hold</b> (la banque accorde le crédit et le garde) à un modèle <b>originate to distribute</b> (elle l’accorde puis le revend). C’est ce qui a rendu possibles les subprimes.</li></ul>
+<h3>Le shadow banking</h3>
+<p>Rebaptisé <b>intermédiation financière non bancaire</b> : peu ou pas réglementé, <b>sans accès direct au refinancement de la banque centrale</b>, mais devenu un élément central de la <b>liquidité des marchés</b>.</p>
+<div class="callout">Pour la finance verte (troisième transformation, pas encore traitée), le cours conseille les articles de Lucie Pinson sur le site The Conversation.</div>`}
+];
+const CH_C=[Object.assign({},CH_A.find(c=>c.id===9),{id:13,part:2})];
+
+/* ---------- cartes du chapitre 2 ---------- */
+const CARDS_B=[
+[101,7,"Comment Keynes définit-il le taux d’intérêt ?","Le prix de la renonciation à la liquidité."],
+[102,7,"Qu’est-ce qui fait varier le taux d’intérêt selon Keynes ?","La préférence pour la liquidité : plus l’agent veut rester liquide, plus il faut le rémunérer pour qu’il y renonce."],
+[103,7,"Qu’est-ce que l’épargne pour Keynes ?","Un résidu : ce qui reste après avoir consommé. Ce n’est pas un choix."],
+[104,7,"Qu’est-ce qui détermine le taux d’intérêt pour les classiques ?","La quantité d’épargne : épargne et taux d’intérêt vont de pair."],
+[105,7,"Pour les classiques, d’où vient le chômage ?","D’un salaire trop élevé : l’offre de travail dépasse la demande. Il faut laisser le salaire baisser."],
+[106,7,"Que répond Keynes à la baisse des salaires ?","Elle aggrave la crise : moins de demande, pas d’embauche, production réduite."],
+[107,7,"Premier déterminant de la production selon Keynes ?","La demande ; le salaire est secondaire."],
+[108,7,"Pourquoi Keynes n’a-t-il pas confiance dans le marché ?","Le fonctionnement normal d’une économie de marché conduit à des dysfonctionnements : l’État doit intervenir."],
+[109,7,"En quoi la mondialisation s’oppose-t-elle à Keynes ?","Elle vise la liberté des marchés et la fin de l’interventionnisme de l’État."],
+[110,8,"Les trois transformations de l’industrie bancaire ?","La financiarisation, le numérique et les nouveaux acteurs, la finance verte."],
+[111,8,"Le monde bancaire avant 1980 : trois traits ?","Peu de produits sophistiqués (pas de dérivés ni d’options), crédit contrôlé par l’État, opérations de change peu développées."],
+[112,8,"Les quatre causes du changement ?","Fin de la parité fixe or/dollar (1971-1973), mondialisation et privatisations, réformes financières, fin des Trente Glorieuses."],
+[113,8,"Sur quoi repose la croissance des Trente Glorieuses ?","La hausse des salaires réels, donc de la demande, permise par de forts gains de productivité qui augmentent aussi les profits."],
+[114,8,"Pourquoi le modèle fordiste entre-t-il en crise ?","Fin des années 1960, les gains de productivité ralentissent : impossible d’augmenter les salaires en préservant les profits. Puis stagflation."],
+[115,8,"Qu’est-ce que la stagflation ?","Années 1970 : inflation installée et croissance en panne en même temps."],
+[116,8,"Que font les entreprises face à la crise ?","Elles cherchent des profits à l’extérieur ; face à la nouvelle concurrence, elles réduisent les coûts et les effectifs."],
+[117,8,"Question centrale des années 1970 et des années 1980 ?","Années 1970 : le salaire. Années 1980 : la sphère financière doit tirer la croissance ; le salaire redevient un coût."],
+[118,8,"Pourquoi les États encouragent-ils l’actionnariat des particuliers ?","Pour compenser la baisse des salaires par des gains sur la réussite des entreprises."],
+[119,8,"Qu’est-ce que l’effet richesse ?","La consommation est une fonction croissante du revenu mais aussi du patrimoine."],
+[120,8,"Pourquoi les subprimes sont-ils le paroxysme de la financiarisation ?","Crédits accordés sur la valeur future de la maison sans regarder les revenus, puis titrisés et vendus sur les marchés."],
+[121,8,"Dates du mouvement de déréglementation ?","Né dans les années 1980, renforcé dans les années 1990, jusqu’en 2008."],
+[122,9,"Les trois grands chocs ?","La demande (capitaux à court terme et risques en hausse), la déréglementation, la technologie."],
+[123,9,"Que signifie « du delegated monitoring à l’autorégulation » ?","On passe du contrôle délégué par la banque à la discipline des marchés eux-mêmes, jugés efficients."],
+[124,9,"Idée centrale de la déréglementation ?","Les marchés efficients seraient plus compétents que les banques pour transférer les capitaux des ACF vers les ABF."],
+[125,9,"Comment les réformateurs voient-ils l’imperfection des marchés ?","Comme un simple problème d’organisation, qu’on corrige en donnant les moyens aux marchés."],
+[126,9,"Quels moyens donne-t-on aux marchés ?","La libre circulation des capitaux, la gestion des risques, des marchés complets."],
+[127,9,"Qu’est-ce qu’un marché complet ?","Un ensemble de marchés capable de tout gérer, y compris tous les risques."],
+[128,9,"Quels nouveaux marchés sont créés ?","Le marché monétaire (inexistant en France) et les marchés dérivés (à terme, options)."],
+[129,9,"Qu’est-ce qu’une banque universelle ?","Une banque autorisée à intervenir sur tous les compartiments : crédit, dépôts, marchés. Avant, seulement en Allemagne."],
+[130,9,"D’où vient le bond de la capitalisation boursière 1980-1999 ?","Surtout de la hausse de valeur des actions existantes, en partie financée par du crédit."],
+[131,9,"Les marchés ont-ils remplacé les banques ?","Non : pas de désintermédiation, les banques interviennent elles-mêmes sur les marchés."],
+[132,10,"Qu’est-ce qu’un marché contestable ?","Pas de barrières à l’entrée ni à la sortie ; la discipline de marché joue, même sur un marché oligopolistique."],
+[133,10,"La banque de détail est-elle un marché contestable ?","Non, malgré la licence bancaire unique et la liberté d’établissement dans l’UE. Les banques en ligne changent la donne."],
+[134,10,"La banque de gros est-elle un marché contestable ?","Oui : les institutionnels en excès de liquidité refinancent ceux qui en manquent."],
+[135,10,"Mesures pour développer la concurrence bancaire ?","Simplification du changement de banque, banques étrangères et en ligne, extension des activités."],
+[136,10,"Pourquoi la menace d’entrée suffit-elle sur un marché contestable ?","Sans barrières, un concurrent peut entrer à tout moment : les acteurs en place doivent se comporter comme en concurrence."],
+[137,11,"Chiffres de la concentration bancaire (Goldstein et Véron, 2011) ?","Actifs combinés des grandes banques : de 70 % à 250 % du PIB."],
+[138,11,"Pourquoi les banques se concentrent-elles ?","Pour réduire les coûts et devenir des poids lourds du marché (parts de marché)."],
+[139,11,"Une banque too big to fail peut-elle faire faillite ?","Elle ne doit pas faire faillite, à cause du risque systémique ; ce n’est pas qu’elle ne peut pas."],
+[140,11,"Pourquoi une banque too big to fail se refinance-t-elle moins cher ?","Le taux dépend du risque ; les prêteurs savent que l’État la garantirait (exemple du Crédit Agricole)."],
+[141,11,"Que signifie « privatisation des gains, socialisation des pertes » ?","Les gains vont aux actionnaires, les pertes peuvent être prises en charge par l’État : cela encourage la prise de risque."],
+[142,11,"Lien entre too big to fail et aléa moral ?","Sachant qu’elle sera sauvée, la banque prend plus de risques : le risque systémique augmente."],
+[143,11,"Chiffres 2016 sur les banques systémiques ?","30 banques = 65 % du PIB mondial ; une dépréciation d’environ 5 % de leurs actifs absorbait leur capital."],
+[144,11,"Qui discute l’intérêt économique de la concentration ?","F. Lobez (2010), « Too big to fail : gouvernance et régulation des banques »."],
+[145,12,"D’où vient l’internationalisation des banques ?","De la libéralisation des mouvements de capitaux, pas essentiellement du commerce de biens et services."],
+[146,12,"Quelle activité s’est peu internationalisée ?","La banque de détail. Et la tendance est au repli depuis 2008."],
+[147,12,"Quelle fonction bancaire décline ?","La transformation des échéances, au profit des activités de marché."],
+[148,12,"Qu’est-ce que la titrisation ?","La banque vend une partie de ses crédits, transformés en titres liquides et bien notés, via un véhicule spécial ou le shadow banking."],
+[149,12,"Trois avantages de la titrisation pour la banque ?","Se refinancer, baisser l’exigence en fonds propres, réduire le risque d’illiquidité."],
+[150,12,"Originate to hold / originate to distribute ?","Hold : la banque garde le crédit jusqu’à l’échéance. Distribute : elle l’accorde puis le revend."],
+[151,12,"Qu’est-ce qu’un special purpose vehicle ?","Une structure créée spécialement pour racheter les crédits titrisés et émettre les titres."],
+[152,12,"Le shadow banking : trois caractéristiques ?","Peu ou pas réglementé, sans accès direct au refinancement de la BC, élément central de la liquidité des marchés."],
+[153,12,"Autre nom du shadow banking ?","L’intermédiation financière non bancaire."]
+].map(([id,ch,q,a])=>({id,ch,q,a}));
+const CARDS_C=CARDS_A.filter(c=>c.ch===9).map(c=>Object.assign({},c,{id:c.id+200,ch:13}));
+
+/* ---------- QCM du chapitre 2 ---------- */
+const QCM_B=[
+[7,"Pour Keynes, le taux d’intérêt est…",["le prix de la renonciation à la liquidité","le prix de l’épargne","le coût du capital","fixé par la quantité d’épargne"],0,"C’est la préférence pour la liquidité qui le fait varier."],
+[7,"Pour Keynes, l’épargne est…",["un résidu après consommation","un choix rationnel","la source du crédit","fixée par le taux"],0,"Ce n’est pas un choix."],
+[7,"Si un agent tient beaucoup à la liquidité, selon Keynes le taux…",["doit être plus élevé pour l’en faire renoncer","baisse","ne change pas","devient nul"],0,"Plus la préférence pour la liquidité est forte, plus le prix pour y renoncer est élevé."],
+[7,"Pour les classiques, le taux d’intérêt dépend…",["de la quantité d’épargne","de la préférence pour la liquidité","de la demande effective","de l’État"],0,"Épargne et taux vont de pair."],
+[7,"Pour les classiques, en cas de chômage il faut…",["laisser baisser les salaires","augmenter la demande","augmenter les salaires","nationaliser"],0,"Le chômage viendrait d’un salaire trop élevé."],
+[7,"Pour Keynes, le premier déterminant de la production est…",["la demande","le salaire","le taux d’intérêt","l’épargne"],0,"Le salaire est secondaire."],
+[7,"Pour Keynes, baisser les salaires en crise…",["aggrave la crise","relance l’embauche","fait baisser le chômage","est neutre"],0,"La demande baisse, donc la production aussi."],
+[7,"Les Trente Glorieuses représentent une économie…",["keynésienne, où l’État intervient","néolibérale","sans État","financiarisée"],0,"La mondialisation des années 1980 va à l’encontre."],
+[8,"Avant 1980, le crédit bancaire est…",["contrôlé par l’État","totalement libre","réservé aux États","titrisé"],0,"Encadrement du crédit."],
+[8,"Laquelle n’est PAS une cause du changement des années 1970-1980 ?",["La création de l’euro","La fin de la parité or/dollar","Les privatisations","La fin des Trente Glorieuses"],0,"Les causes : parité or/dollar, mondialisation et privatisations, réformes financières, fin des Trente Glorieuses."],
+[8,"La fin de la parité fixe or/dollar date de…",["1971-1973","1945","1983","2008"],0,"Fin du système de changes fixes."],
+[8,"La croissance fordiste reposait sur…",["la hausse des salaires réels","l’effet richesse","les produits dérivés","la titrisation"],0,"Permise par de forts gains de productivité."],
+[8,"Ce qui permettait d’augmenter salaires ET profits :",["de forts gains de productivité","l’inflation","la dette publique","les marchés financiers"],0,"Leur ralentissement fin des années 1960 provoque la crise."],
+[8,"Dans les années 1980, le salaire est vu comme…",["un coût","le moteur de la croissance","un placement","une épargne"],0,"La sphère financière doit tirer la croissance."],
+[8,"Pourquoi les États encouragent-ils les particuliers à acheter des actions ?",["Compenser la baisse des salaires","Financer la dette publique","Réduire l’inflation","Limiter les banques"],0,"Gagner sur la réussite des entreprises."],
+[8,"L’effet richesse relie la consommation…",["au patrimoine","au taux de change","au chômage","aux impôts"],0,"Et pas seulement au revenu."],
+[8,"La stagflation, c’est…",["inflation et stagnation en même temps","déflation et croissance","croissance sans inflation","récession sans chômage"],0,"Années 1970."],
+[9,"Lequel n’est PAS un des trois grands chocs ?",["La finance verte","La demande","La déréglementation","La technologie"],0,"La finance verte est l’une des trois transformations, pas un choc."],
+[9,"« Du delegated monitoring à l’autorégulation » signifie…",["du contrôle délégué par la banque à la discipline des marchés","de l’État aux banques centrales","des banques aux fintech","de la BCE aux États"],0,"Les marchés sont jugés efficients."],
+[9,"Pour les réformateurs, l’imperfection des marchés est…",["un problème d’organisation à corriger","une loi naturelle","la preuve qu’il faut des banques","sans importance"],0,"D’où la volonté de donner les moyens aux marchés."],
+[9,"Quel marché n’existait pas en France avant la déréglementation ?",["Le marché monétaire","Le marché du crédit","Le marché du travail","Le marché des dépôts"],0,"Créé avec les marchés dérivés."],
+[9,"Options et contrats à terme sont des…",["produits dérivés","dépôts","crédits","monnaies"],0,"Nouveaux marchés des années 1980."],
+[9,"Une banque universelle…",["intervient sur tous les compartiments","ne fait que du dépôt","est publique","n’existe qu’aux États-Unis"],0,"Avant, seulement en Allemagne."],
+[9,"La hausse de la capitalisation boursière 1980-1999 vient surtout…",["de la hausse de valeur des actions existantes","de nouvelles introductions en bourse","de la fin des banques","des dépôts"],0,"En partie financée par du crédit."],
+[9,"Un marché complet est un marché…",["capable de tout gérer, y compris les risques","sans acheteurs","fermé aux étrangers","réglementé par l’État"],0,"Objectif de la déréglementation."],
+[10,"Un marché contestable n’a pas…",["de barrières à l’entrée et à la sortie","d’acheteurs","de prix","de banques"],0,"La discipline de marché joue."],
+[10,"Sur un marché contestable, la discipline de marché joue…",["même en oligopole","seulement en monopole","jamais","seulement en CPP"],0,"La menace d’entrée suffit."],
+[10,"La banque de détail est…",["non contestable","contestable","un monopole public","réservée aux fintech"],0,"Malgré la licence unique et la liberté d’établissement."],
+[10,"La banque de gros est contestable car…",["les institutionnels en excès de liquidité refinancent ceux qui en manquent","l’État la contrôle","il n’y a qu’une banque","les clients ne changent jamais"],0,"Accès ouvert entre institutionnels."],
+[10,"Qu’est-ce qui change la donne pour la banque de détail ?",["Les banques en ligne","Les billets","Le Trésor","Les dérivés"],0,"Baisse des barrières."],
+[11,"De combien sont passés les actifs combinés des grandes banques (Goldstein et Véron) ?",["De 70 % à 250 % du PIB","De 10 % à 30 %","De 250 % à 70 %","De 5 % à 65 %"],0,"Mouvement de concentration."],
+[11,"Une banque too big to fail…",["ne doit pas faire faillite","ne peut pas faire faillite","est publique","n’a pas de risque"],0,"Elle porte un risque systémique."],
+[11,"Pourquoi une banque too big to fail se refinance moins cher ?",["Garantie implicite de l’État","Elle a plus de dépôts","La BCE fixe un taux spécial","Elle est mieux gérée"],0,"Le taux dépend du risque perçu."],
+[11,"L’aléa moral des banques systémiques, c’est…",["prendre plus de risques en sachant qu’on sera sauvé","cacher des informations aux clients","prêter à la mauvaise personne","refuser des crédits"],0,"Le risque systémique augmente."],
+[11,"Qui a écrit sur gouvernance et régulation des banques too big to fail (2010) ?",["F. Lobez","Akerlof","Gurley et Shaw","Keynes"],0,"L’intérêt de la concentration est discuté."],
+[11,"Pourquoi les banques se concentrent-elles ?",["Réduire les coûts et gagner des parts de marché","Obéir à la BCE","Éviter les fintech","Payer moins d’impôts"],0,"Être des poids lourds."],
+[12,"L’internationalisation bancaire vient surtout…",["de la libéralisation des capitaux","du commerce de biens","des fintech","du fordisme"],0,"Pas essentiellement du commerce."],
+[12,"Depuis 2008, l’internationalisation bancaire…",["tend à reculer","explose","n’a pas changé","est interdite"],0,"Tendance au repli."],
+[12,"La titrisation permet à la banque de…",["vendre des crédits pour se refinancer","créer des billets","supprimer le risque","éviter la BCE"],0,"Elle baisse aussi l’exigence en fonds propres."],
+[12,"La titrisation transforme des crédits…",["illiquides en titres liquides et bien notés","liquides en illiquides","en dépôts","en monnaie centrale"],0,"Elle réduit le risque d’illiquidité."],
+[12,"Originate to distribute signifie…",["accorder un crédit puis le revendre","garder le crédit jusqu’à l’échéance","refuser les crédits","prêter à l’État"],0,"Contraire de originate to hold."],
+[12,"Le véhicule utilisé pour titriser s’appelle…",["special purpose vehicle","delegated monitoring","marché monétaire","licence bancaire"],0,"Institution créée pour cela."],
+[12,"Le shadow banking a…",["pas d’accès direct au refinancement de la BC","un compte à la BCE","une licence bancaire","une garantie de l’État"],0,"Peu ou pas réglementé."],
+[12,"Le shadow banking est aussi appelé…",["intermédiation financière non bancaire","banque universelle","banque de gros","marché contestable"],0,"Central pour la liquidité des marchés."]
+].map(([ch,q,o,a,e])=>({ch,q,o,a,e}));
+const QCM_C=QCM_A.filter(q=>q.ch===9).map(q=>Object.assign({},q,{ch:13}));
+
+const CH=[...CH_A.filter(c=>c.id<=6).map(c=>Object.assign({},c,{part:1})),...CH_B,...CH_C];
+const CARDS=[...CARDS_A.filter(c=>c.ch<=6),...CARDS_B,...CARDS_C];
+const QCM=[...QCM_A.filter(q=>q.ch<=6),...QCM_B,...QCM_C];
+
+/* ---------- Entraînement DS : questions au format du prof, avec barème ----------
+   [id, chapitre, niveau 1-3, type, source, question, [[points, élément attendu], ...], mots-clés] */
+const DSQ=[
+/* ===== chapitre 1 du cours ===== */
+[1,3,2,"Cours","DS de l’an dernier","Qu’appelle-t-on « asymétrie d’information » sur les marchés des capitaux ? Pourquoi peut-elle justifier l’intermédiation bancaire ?",[
+ [2,"Définition : tous les agents intervenant sur le marché n’ont pas le même niveau d’information."],
+ [1,"Les demandeurs de capitaux détiennent sur eux des informations inaccessibles aux offreurs, qui évaluent mal les risques : l’allocation optimale des ressources est entravée."],
+ [3,"Les banques, par le suivi de leurs clients, produisent de l’information sur eux : elles réduisent l’asymétrie et en savent plus sur les emprunteurs que les agents à capacité de financement."],
+ [2,"En se posant en intermédiaires, elles réduisent les effets de l’asymétrie et améliorent la qualité de l’allocation des ressources financières."]],
+ ["niveau d’information","risque","produisent de l’information|information","allocation"]],
+[2,5,2,"Affirmation","DS de l’an dernier","« Le besoin de banques ne s’explique pas par l’imperfection des marchés des capitaux. Même si ceux-ci étaient parfaits, les banques resteraient indispensables à l’économie. » Expliquez cette affirmation. À quel courant théorique se rattache-t-elle ?",[
+ [1,"Sans nier l’asymétrie d’information ou les coûts de transaction (deux imperfections de marché), l’affirmation pose que le rôle des banques ne se justifie pas d’abord par leur correction."],
+ [2,"Elle se rattache au courant post-keynésien."],
+ [3,"Ce courant insiste sur la création monétaire par le crédit, qui rend possible le financement initial de la production : avant la production, il n’y a ni revenu ni épargne disponible."]],
+ ["post-keynésien|keynes","création monétaire|crée la monnaie","production","épargne"]],
+[3,6,2,"Affirmation","DS de l’an dernier","« Avec une offre de monnaie endogène, le rôle des banques est passif. » Expliquez cette affirmation.",[
+ [1,"Affirmation post-keynésienne, plus précisément horizontaliste : l’offre de monnaie est complètement endogène."],
+ [2,"Offre endogène : la quantité de monnaie créée par les banques est déterminée par la demande de monnaie des agents non bancaires."],
+ [2,"Le rôle des banques se limite à satisfaire cette demande, dès lors qu’elle est jugée solvable (le remboursement semble assuré)."],
+ [1,"Les banques ne fixent pas leur offre selon leurs propres critères, comme leur propre liquidité."]],
+ ["horizontaliste","endogène","demande","solvab","liquidité"]],
+[4,3,1,"Affirmation","Ton DS","« Dans un monde idéal, il n’y aurait pas de banques. » Qui défend cette idée ? Expliquez.",[
+ [1,"C’est la position de l’approche standard (néoclassique)."],
+ [2,"En concurrence pure et parfaite, ACF et ABF se rencontrent directement (finance directe) et l’échange est optimal : aucune place pour un intermédiaire de bilan."],
+ [2,"Dans la réalité, les défaillances de marché (asymétrie d’information, coûts de transaction, liquidité imparfaite) justifient les banques : transformation des échéances, production d’information, contrôle délégué."],
+ [1,"Limite : pour les post-keynésiens, les banques restent indispensables même sur un marché parfait, car elles créent la monnaie."]],
+ ["standard|néoclassique","ACF","finance directe","optimal|optimum","défaillance","post-keynésien"]],
+[5,6,2,"Cours","Ton DS","Que signifie que l’offre de monnaie est horizontale ?",[
+ [1,"C’est la thèse des horizontalistes, un courant post-keynésien."],
+ [2,"L’offre de monnaie est endogène : les banques accordent tous les crédits solvables et crédibles demandés par les agents non bancaires."],
+ [2,"La banque centrale fixe le taux d’intérêt ; à ce taux, la quantité de monnaie s’ajuste à la demande : dans un graphique (quantité, taux), la courbe d’offre est horizontale."],
+ [1,"Contraste avec l’approche standard, où la BC fixe la quantité (offre verticale) et le marché fixe le taux."]],
+ ["horizontaliste","endogène","taux","banque centrale|BC","verticale"]],
+[6,1,1,"Affirmation","","« Les crédits font les dépôts. » Expliquez et précisez la limite de la création monétaire.",[
+ [2,"En accordant un crédit, la banque crédite le compte du client : le dépôt naît du crédit, la monnaie est créée par une simple écriture."],
+ [2,"L’initiative vient des banques commerciales ; la BCE fournit ensuite la monnaie centrale (billets, paiements interbancaires, réserves)."],
+ [2,"Limite : l’accès à la monnaie centrale, nécessaire pour les retraits en espèces et les paiements vers d’autres banques."]],
+ ["crédit","dépôt","écriture","monnaie centrale","interbancaire"]],
+[7,4,1,"Cours","","Expliquez la transformation des échéances. Quel risque fait-elle courir aux banques ?",[
+ [2,"Gurley et Shaw : les ACF veulent prêter à court terme, les ABF emprunter à moyen et long terme ; le marché seul ne les concilie pas."],
+ [2,"La banque collecte des ressources courtes et prête à long terme."],
+ [2,"Risque de ruée bancaire si les déposants perdent confiance ; cette menace discipline la banque (rester liquide, bien choisir ses emprunteurs)."]],
+ ["Gurley","court terme","long terme","ruée"]],
+[8,2,2,"Cours","","La monnaie est-elle neutre ?",[
+ [2,"Vision classique : la monnaie est un voile ; plus de monnaie ne fait que monter les prix (inflation), sans effet réel."],
+ [2,"Keynes : la monnaie n’est pas neutre ; elle stimule achats et investissements, donc production et emploi, au moins à court terme."],
+ [2,"Exemple : sans monnaie, l’entreprise ne peut pas promettre de paie, donc pas mobiliser le travail : pas de production."]],
+ ["voile|étiquette","inflation","Keynes","production","emploi"]],
+[9,6,3,"Cours","","L’offre de monnaie est-elle totalement endogène ?",[
+ [2,"Horizontalistes : oui ; toute demande solvable et crédible est financée, la banque est passive."],
+ [2,"Critique : la banque doit pouvoir se procurer de la monnaie centrale (réserves) pour les retraits et les paiements interbancaires."],
+ [2,"Elle regarde donc sa propre liquidité, et peut refuser un projet solvable si elle risque d’être illiquide (on peut être solvable et illiquide)."],
+ [2,"L’offre dépend donc à la fois du niveau de la demande et de la décision des banques liée à leur liquidité."]],
+ ["horizontaliste","monnaie centrale","liquid","solvab"]],
+[10,4,2,"Cours","","Qu’est-ce que le contrôle délégué ? Pourquoi la banque est-elle plus efficace qu’un prêteur isolé ?",[
+ [2,"La banque surveille l’emprunteur au nom des créanciers, pendant toute la relation, sans attendre le défaut pour agir."],
+ [2,"Elle le fait en grande quantité : économies d’échelle."],
+ [2,"Elle connaît les comptes et moyens de paiement de ses clients : elle produit de l’information, ce qui réduit l’asymétrie d’information."]],
+ ["au nom","créanciers","économies d’échelle","information"]],
+
+/* ===== chapitre 2 du cours ===== */
+[21,7,1,"Cours","","Comment Keynes définit-il le taux d’intérêt ?",[
+ [2,"Le taux d’intérêt est le prix de la renonciation à la liquidité."],
+ [2,"Chaque agent choisit sous quelle forme détenir son épargne, de la plus liquide à la moins liquide : c’est la préférence pour la liquidité."],
+ [2,"Plus l’agent tient à la liquidité, plus il faut le rémunérer pour qu’il y renonce : le taux est plus élevé."]],
+ ["renonciation","liquidité","préférence"]],
+[22,7,2,"Cours","","Opposez les conceptions classique et keynésienne de l’épargne et du taux d’intérêt.",[
+ [2,"Classiques : le taux d’intérêt dépend de la quantité d’épargne ; épargne et taux vont de pair."],
+ [2,"Pour eux, épargner est un choix, lié au taux."],
+ [2,"Keynes : l’épargne est un résidu, ce qui reste après la consommation ; ce n’est pas un choix."],
+ [2,"Le taux dépend de la préférence pour la liquidité : c’est le prix de la renonciation à la liquidité, pas le prix de l’épargne."]],
+ ["quantité d’épargne|épargne","choix","résidu","liquidité"]],
+[23,7,2,"Cas pratique","","Cas pratique. Le pays A connaît 12 % de chômage. Un conseiller du gouvernement propose de baisser les salaires pour faire revenir l’emploi. À quel courant appartient-il ? Que lui répondrait Keynes ?",[
+ [2,"Courant classique (orthodoxe) : sur le marché du travail, l’offre de travail dépasse la demande, le salaire est trop élevé ; si le marché joue librement, le salaire baisse et l’emploi revient."],
+ [2,"Keynes : baisser les salaires réduit la demande ; les entreprises n’embauchent pas, la production baisse : on aggrave la crise."],
+ [1,"Pour lui, le premier déterminant de la production est la demande ; le salaire est secondaire."],
+ [1,"Il faut soutenir la demande (intervention de l’État), car le fonctionnement normal du marché crée des dysfonctionnements."]],
+ ["classique","salaire trop élevé|trop élevé","demande","aggrave","État"]],
+[24,7,2,"Affirmation","","« Si les salaires baissent, on aggrave la crise. » Expliquez cette affirmation. À quel courant théorique se rattache-t-elle ?",[
+ [2,"Elle se rattache à Keynes, contre la vision classique qui voit dans le chômage un salaire trop élevé."],
+ [2,"Une baisse des salaires réduit la demande ; sans débouchés, les entreprises n’embauchent pas et réduisent la production."],
+ [2,"Pour Keynes, la production dépend d’abord de la demande ; il ne faut pas faire confiance au marché livré à lui-même, d’où l’intervention de l’État."]],
+ ["Keynes","demande","production","embauche","État"]],
+[25,8,1,"Cours","","Décrivez le monde bancaire avant les années 1980.",[
+ [2,"Peu de produits sophistiqués : pas de dérivés, pas d’options."],
+ [2,"Crédit contrôlé par l’État (limites de crédit) : les banques ne prêtent ni n’empruntent comme elles le souhaitent."],
+ [1,"Opérations de change peu développées, contrôle des changes."],
+ [1,"Économie administrée, de type keynésien : financement à court terme auprès des banques, marchés peu liquides."]],
+ ["dérivés","contrôlé|encadrement|limites de crédit","change","administrée|keynés"]],
+[26,8,1,"Cours","","Quelles sont les causes de la transformation du système financier à partir des années 1970-1980 ?",[
+ [1.5,"La fin de la parité fixe or/dollar (1971-1973)."],
+ [1.5,"La mondialisation et les privatisations."],
+ [1.5,"Les réformes financières (déréglementation)."],
+ [1.5,"La fin des Trente Glorieuses, c’est-à-dire la crise du modèle fordiste."]],
+ ["or/dollar|parité","mondialisation","privatisation","réforme","Trente Glorieuses"]],
+[27,8,2,"Cours","","Expliquez le modèle de croissance des Trente Glorieuses et pourquoi il entre en crise.",[
+ [2,"La croissance est tirée par la hausse des salaires réels, qui soutient la demande."],
+ [2,"Elle est permise par de forts gains de productivité, qui augmentent à la fois les salaires et les profits."],
+ [2,"Fin des années 1960, les gains de productivité ralentissent : impossible d’augmenter les salaires en préservant les profits. On monte les prix : inflation, puis stagflation dans les années 1970."],
+ [2,"Les entreprises cherchent des profits à l’extérieur ; face à la concurrence, elles réduisent coûts et effectifs : le salaire devient un coût."]],
+ ["salaires réels|salaire","productivité","profit","stagflation","coût"]],
+[28,8,3,"Affirmation","","« Dans les années 1970, le salaire était la question centrale ; dans les années 1980, c’est la sphère financière qui doit tirer la croissance. » Expliquez cette affirmation.",[
+ [2,"Modèle fordiste : le salaire est le moteur de la demande et de la croissance."],
+ [2,"Avec la crise et la mondialisation, le salaire devient un coût à réduire pour rester compétitif, ce qui limite les débouchés."],
+ [2,"La croissance est alors cherchée dans des marchés financiers liquides : l’effet richesse (la consommation dépend aussi du patrimoine) remplace la hausse des salaires."],
+ [1,"Les États encouragent les particuliers à investir dans les entreprises privées pour compenser la baisse de leurs salaires."],
+ [1,"Ce modèle va jusqu’à son paroxysme avec les subprimes (2008)."]],
+ ["moteur|demande","coût","effet richesse|patrimoine","actions|entreprises privées","subprimes"]],
+[29,8,1,"Cours","","Qu’est-ce que l’effet richesse ? Pourquoi est-il central dans la financiarisation ?",[
+ [2,"La consommation est une fonction croissante du revenu, mais aussi du patrimoine."],
+ [2,"Quand le salaire devient un coût, la demande ne peut plus reposer sur la hausse des salaires."],
+ [2,"La hausse de la valeur des actifs financiers (et immobiliers) soutient la consommation, donc la croissance : il faut des marchés financiers liquides."]],
+ ["patrimoine","consommation","salaire","marchés financiers"]],
+[30,8,3,"Affirmation","","« Les subprimes sont le paroxysme de la financiarisation. » Expliquez.",[
+ [2,"On prêtait sans regarder les revenus de l’emprunteur, en comptant sur la valeur future de la maison : la logique patrimoniale (effet richesse) remplace la logique du revenu."],
+ [2,"Les banques ont titrisé ces crédits et les ont vendus sur les marchés (modèle originate to distribute)."],
+ [2,"Sans marchés financiers puissants et déréglementés, ces crédits n’auraient pas été possibles ; le mouvement de déréglementation s’arrête avec la crise de 2008."]],
+ ["revenus","valeur future|maison","titris","originate","2008"]],
+[31,8,2,"Cours","","En quoi la mondialisation des années 1980 s’oppose-t-elle à la vision keynésienne de l’économie ?",[
+ [2,"Les Trente Glorieuses sont une économie keynésienne : l’État intervient (encadrement du crédit, contrôle des changes)."],
+ [2,"La mondialisation vise au contraire la liberté des marchés et la fin de l’interventionnisme de l’État."],
+ [1,"Elle s’appuie sur le néolibéralisme : les marchés sont efficients, il faut donc déréglementer."],
+ [1,"Elle transforme le paysage financier : la croissance devient tirée par la finance."]],
+ ["keynés","État","liberté des marchés|libre","néolibéral","déréglement"]],
+[32,9,1,"Cours","","Quels sont les trois grands chocs qui transforment l’industrie bancaire ?",[
+ [2,"Un choc de demande : croissance des capitaux à court terme et croissance des risques."],
+ [2,"La déréglementation : les marchés sont jugés efficients ; on passe du delegated monitoring à l’autorégulation."],
+ [2,"La technologie."]],
+ ["demande","court terme","déréglement","technologie"]],
+[33,9,2,"Cours","","Que signifie le passage « du delegated monitoring à l’autorégulation » ?",[
+ [2,"Le delegated monitoring est le contrôle délégué : la banque surveille l’emprunteur au nom des créanciers (approche standard)."],
+ [2,"Avec la déréglementation, on considère que les marchés efficients transfèrent mieux les capitaux des ACF vers les ABF et évaluent eux-mêmes les risques."],
+ [2,"L’autorégulation : ce sont les marchés qui se disciplinent eux-mêmes ; le rôle central des banques est remis en cause."]],
+ ["contrôle délégué|au nom","efficient","ACF","autorégulation"]],
+[34,9,2,"Affirmation","","« Les marchés efficients sont plus compétents que les banques pour transférer les capitaux des agents à capacité vers les agents à besoin de financement. » Expliquez cette affirmation. À quel courant se rattache-t-elle ?",[
+ [1,"Elle se rattache à l’approche standard dans sa version néolibérale, qui inspire la déréglementation des années 1980."],
+ [2,"Les banques ne se justifient que par les imperfections des marchés ; si ces imperfections sont corrigées, la finance directe suffit, comme en CPP."],
+ [2,"L’imperfection est vue comme un problème d’organisation : on donne les moyens aux marchés (libre circulation des capitaux, marchés complets, gestion des risques)."],
+ [1,"Conséquence : on passe du delegated monitoring à l’autorégulation."]],
+ ["standard|néolibéral","imperfection","finance directe","libre circulation","autorégulation"]],
+[35,9,3,"Affirmation","","« Avec des marchés efficients, les banques deviendraient inutiles. » Expliquez la logique de la déréglementation, puis discutez-la.",[
+ [2,"Approche standard : les banques n’existent que pour corriger les imperfections des marchés (asymétrie d’information)."],
+ [2,"Pour les réformateurs, ces imperfections sont un problème d’organisation : libre circulation des capitaux, marchés complets, gestion des risques."],
+ [1,"On crée de nouveaux marchés : marché monétaire, marchés dérivés."],
+ [2,"Mais pas de désintermédiation : les banques deviennent universelles et vont elles-mêmes sur les marchés ; la hausse de la capitalisation boursière vient surtout de la revalorisation des titres existants."],
+ [1,"Et pour les post-keynésiens, les banques restent indispensables car elles créent la monnaie."]],
+ ["imperfection","organisation","dérivés|monétaire","désintermédiation","universelle","post-keynésien"]],
+[36,9,1,"Cours","","Quels nouveaux marchés la déréglementation crée-t-elle ? Quel type de banque en découle ?",[
+ [2,"Le marché monétaire, qui n’existait pas en France."],
+ [2,"Les marchés dérivés : marchés à terme et options."],
+ [2,"Les banques peuvent intervenir sur tous ces compartiments : c’est la banque universelle (auparavant, seulement en Allemagne)."]],
+ ["monétaire","dérivés","terme","option","universelle"]],
+[37,9,2,"Cas pratique","","Cas pratique. Un journaliste écrit : « Entre 1980 et 1999, la capitalisation boursière a explosé : la preuve que les marchés ont remplacé les banques dans le financement de l’économie. » Que lui répondez-vous ?",[
+ [2,"La capitalisation boursière a bien bondi de 1980 à 1999 dans de nombreux pays."],
+ [2,"Mais cette hausse vient surtout de l’augmentation de la valeur des actions existantes, en partie financée par du crédit : ce n’est pas du financement nouveau des entreprises."],
+ [2,"Le marché ne s’est pas substitué aux banques : pas de désintermédiation, les banques interviennent elles-mêmes sur les marchés (banque universelle)."]],
+ ["valeur des actions|actions existantes","crédit","désintermédiation","universelle"]],
+[38,10,1,"Cours","","Qu’est-ce qu’un marché contestable ?",[
+ [2,"Un marché sans barrières à l’entrée ni à la sortie."],
+ [2,"La discipline de marché y joue : la menace d’entrée d’un concurrent oblige les acteurs en place à se comporter comme en concurrence."],
+ [2,"Y compris sur des marchés oligopolistiques, où peu d’acteurs sont présents."]],
+ ["barrières","discipline","menace","oligopol"]],
+[39,10,2,"Cours","","Les marchés bancaires sont-ils contestables ?",[
+ [2,"Définition : pas de barrières à l’entrée ni à la sortie, discipline de marché même en oligopole."],
+ [2,"Banque de détail : non contestable, malgré la licence bancaire unique et la liberté d’établissement dans l’UE (les clients changent rarement de banque)."],
+ [1,"Des changements arrivent avec les banques en ligne."],
+ [2,"Banque de gros : contestable ; les institutionnels en excès de liquidité refinancent ceux qui en manquent."],
+ [1,"Conclusion : la réponse dépend de l’activité."]],
+ ["barrières","détail","licence","en ligne","gros","liquidité"]],
+[40,10,3,"Cas pratique","","Cas pratique. La néobanque B, 100 % en ligne, s’installe en France et offre des comptes gratuits ouverts en 5 minutes. Les grandes banques de détail doivent-elles s’inquiéter ? Utilisez la notion de marché contestable.",[
+ [2,"La banque de détail est traditionnellement non contestable : changer de banque était compliqué, les clients restaient."],
+ [1,"En théorie, l’entrée est possible : licence bancaire unique et liberté d’établissement dans l’UE."],
+ [2,"Les banques en ligne et la simplification du changement de banque baissent les barrières : la menace d’entrée discipline les banques en place."],
+ [1,"Nuance : la concurrence reste faible sur la banque de dépôt, et une petite fintech a peu d’informations sur ses clients."]],
+ ["non contestable|contestable","barrières","licence","changement de banque","en ligne"]],
+[41,10,1,"Cours","","Quelles mesures ont été prises pour développer la concurrence entre établissements bancaires ?",[
+ [2,"Constat : les marchés bancaires étaient peu concurrentiels, on ne changeait pas de banque."],
+ [2,"Mesures : simplification du changement de banque, arrivée de banques étrangères et de banques en ligne."],
+ [1,"Extension des activités des banques (banque universelle)."],
+ [1,"Limite : pour la banque de dépôt, la concurrence reste faible."]],
+ ["changement de banque","étrangères","en ligne","universelle"]],
+[42,11,1,"Cours","","Qu’est-ce qu’une banque « too big to fail » ?",[
+ [2,"Une banque systémique, dont la faillite entraînerait l’ensemble du système bancaire."],
+ [2,"Ce n’est pas qu’elle ne peut pas faire faillite : elle ne doit pas faire faillite."],
+ [2,"L’État et la banque centrale la sauveraient : elle bénéficie d’une garantie implicite."]],
+ ["systémique","ne doit pas|doit pas","garantie|État"]],
+[43,11,2,"Cours","","Pourquoi les banques se sont-elles concentrées ? Illustrez avec des chiffres.",[
+ [1,"Le nombre de banques a fortement diminué."],
+ [2,"Les actifs combinés des grandes banques sont passés de 70 % à 250 % du PIB (Goldstein et Véron, 2011)."],
+ [1.5,"Objectif : réduire les coûts."],
+ [1.5,"Objectif : devenir des poids lourds du marché (parts de marché)."]],
+ ["70","250","coûts","parts de marché|poids lourds"]],
+[44,11,3,"Cours","","Pourquoi les banques « too big to fail » créent-elles une distorsion de concurrence ?",[
+ [2,"Le taux d’intérêt payé par un emprunteur dépend de son risque."],
+ [2,"Les prêteurs savent que l’État garantirait une banque too big to fail : le risque perçu est plus faible, elle se refinance moins cher."],
+ [1,"Exemple du cours : le Crédit Agricole."],
+ [1,"Elle peut donc faire des offres plus compétitives que les petites banques."]],
+ ["risque","État|garantie","refinance|moins cher","compétitiv"]],
+[45,11,3,"Affirmation","","« Privatisation des gains, socialisation des pertes. » Expliquez cette formule et montrez en quoi elle encourage la prise de risque.",[
+ [2,"Les gains vont aux actionnaires ; les pertes des banques too big to fail peuvent être prises en charge par l’État."],
+ [2,"Aléa moral : sachant qu’elle sera sauvée, la banque prend plus de risques."],
+ [1,"Le risque systémique augmente : en 2016, une dépréciation d’environ 5 % des actifs des 30 banques systémiques (65 % du PIB mondial) absorbait leur capital."],
+ [1,"La confiance de la société dans le système bancaire est mise en cause."]],
+ ["actionnaires|gains","État","aléa moral","systémique","confiance"]],
+[46,11,3,"Cas pratique","","Cas pratique. La banque X détient des actifs égaux à 120 % du PIB de son pays. Après de lourdes pertes, elle est au bord de la faillite. Le gouvernement hésite à la sauver. Donnez-lui les arguments pour et contre.",[
+ [2,"Pour : X est systémique ; sa faillite entraînerait tout le système bancaire. Elle ne doit pas faire faillite."],
+ [1,"Pour : exemple de 2016, une faible dépréciation des actifs suffit à absorber le capital des grandes banques ; il faut l’intervention de l’État."],
+ [2,"Contre : la sauver confirme l’aléa moral ; les banques sauront qu’elles seront sauvées et prendront plus de risques."],
+ [2,"Contre : privatisation des gains, socialisation des pertes ; coût pour les contribuables et perte de confiance ; distorsion de concurrence avec les petites banques."],
+ [1,"Ouverture : l’intérêt de cette concentration est discuté (F. Lobez, 2010) ; d’où le besoin de régulation."]],
+ ["systémique","aléa moral","socialisation|pertes","concurrence","Lobez|régulation"]],
+[47,12,1,"Cours","","Qu’est-ce que la titrisation ?",[
+ [2,"La banque vend une partie de son actif (des crédits) en les transformant en titres négociables sur les marchés."],
+ [2,"Elle passe par une structure créée pour cela (special purpose vehicle) ou par le shadow banking."],
+ [2,"C’est l’imbrication des activités de crédit et des activités de marché."]],
+ ["vend|actif","titres","vehicle|véhicule","marché"]],
+[48,12,2,"Cours","","Quels avantages la titrisation apporte-t-elle à une banque ?",[
+ [2,"Se refinancer en vendant une partie de son actif."],
+ [2,"Baisser son exigence en fonds propres."],
+ [2,"Remplacer des crédits illiquides par des produits très liquides et bien notés : le risque d’illiquidité baisse."]],
+ ["refinanc","fonds propres","illiquid|liquid"]],
+[49,12,3,"Cours","","Expliquez le passage d’un modèle « originate to hold » à un modèle « originate to distribute ». Quels risques comporte-t-il ?",[
+ [2,"Originate to hold : la banque accorde le crédit et le garde jusqu’à l’échéance (transformation des échéances, suivi de l’emprunteur)."],
+ [2,"Originate to distribute : elle accorde le crédit puis le revend, par la titrisation."],
+ [2,"Ce passage accompagne le déclin de la transformation des échéances et l’essor des activités de marché."],
+ [2,"Risque : les subprimes ; on prête sans regarder les revenus, le risque est transféré aux marchés. Piste d’analyse : la banque est moins incitée à sélectionner et surveiller ses emprunteurs."]],
+ ["garde|hold","revend|distribute","titris","subprimes","surveill"]],
+[50,12,2,"Cours","","Qu’est-ce que le shadow banking ? Pourquoi pose-t-il problème ?",[
+ [2,"C’est l’intermédiation financière non bancaire."],
+ [1,"Il est peu ou pas réglementé."],
+ [1,"Il n’a pas d’accès direct au refinancement de la banque centrale."],
+ [2,"Il est devenu un élément central de la liquidité des marchés : en cas de crise, une part importante de la liquidité repose sur des acteurs sans filet de sécurité."]],
+ ["non bancaire","réglement","banque centrale|BC","liquidité"]],
+[51,12,2,"Affirmation","","« L’internationalisation des banques est la conséquence de la mondialisation du commerce. » Discutez.",[
+ [2,"Faux pour l’essentiel : elle est l’effet de la libéralisation des mouvements de capitaux, pas d’abord du commerce de biens et services."],
+ [2,"Elle diffère selon les activités : peu marquée pour la banque de détail."],
+ [2,"On observe une tendance au repli depuis la crise de 2008."]],
+ ["capitaux","commerce","détail","2008"]],
+[52,12,3,"Affirmation","","« La fonction de transformation des échéances est en déclin. » Expliquez.",[
+ [2,"Définition : la banque collecte des ressources courtes et prête à long terme (Gurley et Shaw)."],
+ [2,"Les activités de marché se développent, avec de nombreuses innovations."],
+ [2,"Avec la titrisation (originate to distribute), la banque ne garde plus ses crédits jusqu’à l’échéance."],
+ [1,"Le financement de marché est encouragé : il serait plus efficient."],
+ [1,"Mais l’intermédiation ne disparaît pas : elle passe davantage par les marchés."]],
+ ["court|long","Gurley","marché","titris","intermédiation"]],
+[53,13,1,"Cours","","Fintech et big tech : définissez-les et comparez leurs atouts face aux banques.",[
+ [2,"Fintech : entreprises innovantes utilisant le numérique (applications, IA, blockchain) pour des services financiers plus rapides, accessibles et moins chers."],
+ [2,"Big tech : grandes entreprises technologiques qui développent des activités financières (exemple : Apple Pay)."],
+ [1,"Fintech : agiles, elles grignotent les activités annexes des banques, mais elles sont petites et ont peu d’informations."],
+ [1,"Big tech : très grandes, beaucoup d’informations sur leurs clients, moins régulées."]],
+ ["numérique","Apple","agil","information","régul"]],
+[54,13,2,"Cours","","Les nouvelles formes monétaires menacent-elles les banques ?",[
+ [2,"Elles sont issues de l’innovation technique : émission décentralisée, pas par une banque centrale, sans politique monétaire."],
+ [2,"Monnaie numérique de banque centrale : si elle est accessible au public, elle met en danger les banques."],
+ [2,"Monnaies privées (bitcoin, stablecoins) : si ce sont de vraies monnaies, elles remettent en cause banques et BC ; l’État perd sa souveraineté monétaire."],
+ [2,"Idée du cours : les activités bancaires sont nécessaires, mais pas forcément les banques."]],
+ ["décentralis","banque centrale|BC","souveraineté","activités bancaires"]],
+[55,13,3,"Cours","","Le bitcoin est-il une monnaie ?",[
+ [2,"Si la monnaie est une marchandise qui sert d’intermédiaire des échanges : non."],
+ [2,"Si la monnaie est un actif financier : non, le bitcoin n’est la dette de personne (même s’il s’échange sur les marchés)."],
+ [2,"Si la monnaie est une institution qui permet les paiements : oui, mais on doute qu’il soit assez bien conçu pour concurrencer les monnaies souveraines."]],
+ ["marchandise","dette de personne|dette","paiement","souverain"]],
+[56,9,3,"Synthèse","","Synthèse. Les transformations depuis les années 1980 ont-elles réduit le rôle des banques ?",[
+ [2,"Les réformes cherchent à rapprocher les marchés de la CPP : déréglementation, marchés efficients, autorégulation."],
+ [2,"Pourtant pas de désintermédiation : les banques deviennent universelles et interviennent sur les marchés (titrisation, dérivés)."],
+ [2,"Leur rôle change : déclin de la transformation des échéances, gestion des risques (Allen et Santomero), concentration et banques systémiques."],
+ [1,"Nouvelles menaces : shadow banking, fintech, big tech, monnaies numériques."],
+ [1,"Conclusion : le rôle a changé sans se réduire ; les banques restent décisives dans l’allocation des ressources."]],
+ ["déréglement","désintermédiation","universelle","transformation des échéances","systémique","fintech"]]
+].map(([id,ch,lvl,type,src,q,bar,k])=>({id,ch,lvl,type,src,q,bar,k,pts:bar.reduce((s,b)=>s+b[0],0)}));
 
 
-const VIEWS=["cours","connaissances","quiz","evaluation"];
+const VIEWS=["cours","connaissances","quiz","ds","evaluation"];
 function showView(v){
   if(!VIEWS.includes(v))v="cours";
   VIEWS.forEach(n=>{$("#view-"+n).hidden=n!==v;$("#tab-"+n).setAttribute("aria-selected",String(n===v))});
   if(v==="evaluation")renderEval();
+  if(v==="ds")renderDsTab();
   store.set("view",v);
 }
 function go(v){location.hash=v;}
@@ -566,7 +1059,7 @@ function renderCours(){
   const i=CH.indexOf(c);
   $("#view-cours").innerHTML=`
   <div class="course">
-    <aside class="toc" aria-label="Chapitres">${CH.map(x=>`<button data-ch="${x.id}" ${x.id===c.id?'aria-current="true"':""}><span>${x.id}. ${esc(x.t)}</span>${cours.read[x.id]?'<span class="done" aria-label="lu">lu</span>':""}</button>`).join("")}</aside>
+    <aside class="toc" aria-label="Chapitres">${CH.map(x=>`${x.id===1?'<div class="tocpart">Chapitre 1 du cours</div>':""}${x.id===7?'<div class="tocpart">Chapitre 2 du cours</div>':""}<button data-ch="${x.id}" ${x.id===c.id?'aria-current="true"':""}><span>${x.id}. ${esc(x.t)}</span>${cours.read[x.id]?'<span class="done" aria-label="lu">lu</span>':""}</button>`).join("")}</aside>
     <article class="chap">
       <h2>${c.id}. ${esc(c.t)}</h2>
       ${c.html}
@@ -592,20 +1085,20 @@ function setChap(id){cours.cur=id;store.set("chap",id);renderCours();scrollTo({t
 /* ---------- vue Connaissances ---------- */
 const fc={ch:"all",only:false,known:store.get("known",{}),deck:[],i:0,flip:false,
   build(){
-    let d=CARDS.filter(c=>fc.ch==="all"||String(c.ch)===fc.ch);
+    let d=CARDS.filter(c=>inCh(c,fc.ch));
     if(fc.only)d=d.filter(c=>!fc.known[c.id]);
     fc.deck=d;fc.i=0;fc.flip=false;
   }};
 function renderCards(){
   const total=fc.deck.length,c=fc.deck[fc.i];
   const knownAll=CARDS.filter(x=>fc.known[x.id]).length;
-  const chInDeck=CARDS.filter(x=>fc.ch==="all"||String(x.ch)===fc.ch);
+  const chInDeck=CARDS.filter(x=>inCh(x,fc.ch));
   const knownIn=chInDeck.filter(x=>fc.known[x.id]).length;
   $("#view-connaissances").innerHTML=`
   <h2>Connaissances</h2>
   <p class="lead">${CARDS.length} cartes pour apprendre les définitions, les mécanismes et les auteurs. Lis la question, réponds de tête, retourne la carte, puis dis si tu savais.</p>
   <div class="deckbar">
-    <select id="f-ch" aria-label="Chapitre"><option value="all">Tous les chapitres</option>${CH.map(x=>`<option value="${x.id}" ${String(x.id)===fc.ch?"selected":""}>${x.id}. ${esc(x.t)}</option>`).join("")}</select>
+    <select id="f-ch" aria-label="Chapitre">${chapOptions(fc.ch)}</select>
     <label><input type="checkbox" id="f-only" ${fc.only?"checked":""}> Seulement celles pas encore sues</label>
     <button class="btn" id="f-shuffle">Mélanger</button>
     <button class="btn ghost" id="f-reset">Tout remettre à zéro</button>
@@ -643,24 +1136,29 @@ function renderCards(){
 const qz={sub:"qcm",ch:"all",pool:[],i:0,score:0,chosen:null,done:false,best:store.get("best",{}),
   start(){
     QCM.forEach(q=>{delete q._o});
-    qz.pool=shuffle(QCM.filter(q=>qz.ch==="all"||String(q.ch)===qz.ch));
+    qz.pool=shuffle(QCM.filter(q=>inCh(q,qz.ch)));
     qz.i=0;qz.score=0;qz.chosen=null;qz.done=false;
   }};
 function renderQuiz(){
   const el=$("#view-quiz");
   const bestAll=qz.best.all;
   el.innerHTML=`
-  <h2>Quiz et exos</h2>
-  <p class="lead">Des QCM pour tester le cours, et des questions de DS à réponse courte, corrigées avec une réponse type et les mots-clés attendus.</p>
+  <h2>QCM</h2>
+  <p class="lead">Des QCM pour tester le cours rapidement. Les questions rédigées sont dans l’onglet Entraînement DS.</p>
   <div class="subtabs" role="tablist">
     <button role="tab" data-sub="qcm" aria-selected="${qz.sub==="qcm"}">QCM</button>
-    <button role="tab" data-sub="ds" aria-selected="${qz.sub==="ds"}">Questions de DS</button>
+    
   </div>
   <div id="q-body"></div>`;
   el.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{qz.sub=b.dataset.sub;renderQuiz()});
-  if(qz.sub==="qcm")renderQcm();else renderDs();
+  renderQcm();
 }
-function chapSelect(id,val){return `<select id="${id}" aria-label="Chapitre"><option value="all">Tous les chapitres</option>${CH.map(x=>`<option value="${x.id}" ${String(x.id)===val?"selected":""}>${x.id}. ${esc(x.t)}</option>`).join("")}</select>`}
+function inCh(x,v){return v==="all"||(v==="c1"&&x.ch<=6)||(v==="c2"&&x.ch>=7)||String(x.ch)===String(v)}
+function chapOptions(val){const o=(v,t)=>`<option value="${v}" ${String(val)===String(v)?"selected":""}>${t}</option>`;
+  return o("all","Tout le cours")+o("c1","Chapitre 1 du cours (en entier)")+o("c2","Chapitre 2 du cours (en entier)")+
+  `<optgroup label="Chapitre 1 du cours">${CH.filter(x=>x.id<=6).map(x=>o(x.id,x.id+". "+esc(x.t))).join("")}</optgroup><optgroup label="Chapitre 2 du cours">${CH.filter(x=>x.id>=7).map(x=>o(x.id,x.id+". "+esc(x.t))).join("")}</optgroup>`}
+function chapSelect(id,val){return `<select id="${id}" aria-label="Chapitre">${chapOptions(val)}</select>`}
+function chapSelectOld(id,val){return `<select id="${id}" aria-label="Chapitre"><option value="all">Tous les chapitres</option>${CH.map(x=>`<option value="${x.id}" ${String(x.id)===val?"selected":""}>${x.id}. ${esc(x.t)}</option>`).join("")}</select>`}
 function renderQcm(){
   const b=$("#q-body");
   const top=`<div class="row" style="margin-bottom:18px">${chapSelect("q-ch",qz.ch)}<button class="btn" id="q-restart">Recommencer</button>${qz.best[qz.ch]!=null?`<span class="stat">Meilleur score : <b>${qz.best[qz.ch]} %</b></span>`:""}</div>`;
@@ -697,45 +1195,158 @@ function bindQcmTop(){
   $("#q-restart").onclick=()=>{qz.start();renderQcm()};
 }
 
-const MARKS=[["ok","Juste"],["part","Partiel"],["ko","À revoir"]];
-const dsv={ch:"all",open:{},draft:store.get("dsdraft",{})};
-const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'");
-const kwOf=k=>{const[l,st]=k.split("|");return {label:l,stem:norm(st||l)}};
-function renderDs(){
-  const b=$("#q-body");
-  const items=DS.filter(d=>dsv.ch==="all"||String(d.ch)===dsv.ch);
-  b.innerHTML=`<div class="row" style="margin-bottom:18px">${chapSelect("x-ch",dsv.ch)}<span class="stat">Écris ta réponse comme au DS (2 à 4 lignes), puis compare avec la réponse type et note-toi.</span></div>
-  <div class="exgrid">${items.map(d=>{const open=dsv.open[d.id],txt=dsv.draft[d.id]||"",mark=ev.ds[d.id];
-    const hit=d.k.map(kwOf).map(k=>Object.assign(k,{ok:norm(txt).includes(k.stem)}));
-    const mk=MARKS.find(m=>m[0]===mark);
-    return `<div class="ex">
-      <span class="chip">Chapitre ${d.ch}${mk?" · "+mk[1]:""}</span>
-      <h3>${esc(d.q)}</h3>
-      <textarea data-ta="${d.id}" rows="4" aria-label="Ta réponse" placeholder="Ta réponse…">${esc(txt)}</textarea>
-      <div class="row"><button class="btn ${open?"":"primary"}" data-show="${d.id}">${open?"Masquer la correction":"Voir la réponse type"}</button></div>
-      ${open?`<div class="sol"><b>Réponse type.</b> ${esc(d.a)}
-        <div class="kw">${hit.map(h=>`<span class="kwi ${h.ok?"ok":""}">${h.ok?"✓ ":""}${esc(h.label)}</span>`).join("")}</div>
-        <p class="stat" style="margin:8px 0">Mots-clés présents dans ta réponse : <b>${hit.filter(h=>h.ok).length} / ${hit.length}</b></p>
-        <div class="row" role="group" aria-label="Auto-correction"><span class="stat">Je me note :</span>${MARKS.map(([k,t])=>`<button class="btn ${mark===k?"primary":"ghost"}" data-mark="${d.id}:${k}">${t}</button>`).join("")}</div></div>`:""}
-    </div>`}).join("")}</div>`;
-  $("#x-ch").onchange=e=>{dsv.ch=e.target.value;renderDs()};
-  b.querySelectorAll("[data-ta]").forEach(t=>t.oninput=()=>{dsv.draft[t.dataset.ta]=t.value;store.set("dsdraft",dsv.draft)});
-  b.querySelectorAll("[data-show]").forEach(x=>x.onclick=()=>{const id=x.dataset.show;dsv.open[id]=!dsv.open[id];renderDs()});
-  b.querySelectorAll("[data-mark]").forEach(x=>x.onclick=()=>{const[id,k]=x.dataset.mark.split(":");ev.ds[id]=ev.ds[id]===k?undefined:k;saveEv();renderDs();renderStats()});
+/* ---------- onglet Entraînement DS ---------- */
+const LVL=["","Facile","Moyen","Difficile"];
+const dst={sub:store.get("dssub","q"),ch:store.get("dsch","c2"),lvl:"all",type:"all",cur:0,drafts:store.get("dsdrafts",{}),checks:store.get("dschecks",{}),open:{},full:{}};
+const dsnorm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'");
+function dsKw(q,txt){const t=dsnorm(txt);return q.k.map(k=>{const alts=k.split("|");return {label:alts[0],ok:!!t&&alts.some(a=>t.includes(dsnorm(a)))}})}
+function dsScore(q,chk){return q.bar.reduce((s,b,i)=>s+(chk&&chk[i]?b[0]:0),0)}
+function dsList(){return DSQ.filter(q=>inCh(q,dst.ch)&&(dst.lvl==="all"||String(q.lvl)===dst.lvl)&&(dst.type==="all"||q.type===dst.type))}
+function dsChips(q,showPts=true){const c=CH.find(x=>x.id===q.ch);return `<div class="chips"><span class="chip">Ch. ${q.ch} · ${esc(c?c.t:"")}</span><span class="chip lv${q.lvl}">${LVL[q.lvl]}</span><span class="chip">${q.type}</span>${q.src?`<span class="chip">${esc(q.src)}</span>`:""}${showPts?`<span class="chip">${fr(q.pts,1)} pts</span>`:""}</div>`}
+function dsBar(q,chk,key){return `<p class="stat" style="margin:14px 0 0">Coche honnêtement ce que ta réponse contient vraiment :</p><ul class="bar">${q.bar.map((b,i)=>`<li><label class="${chk&&chk[i]?"on":""}"><input type="checkbox" data-bk="${key}:${i}" ${chk&&chk[i]?"checked":""}><span class="p num">${fr(b[0],1)} pt${b[0]>1?"s":""}</span><span>${esc(b[1])}</span></label></li>`).join("")}</ul>`}
+function dsKwHtml(q,txt){const h=dsKw(q,txt);return `<div class="kw">${h.map(x=>`<span class="kwi ${x.ok?"ok":""}">${x.ok?"✓ ":""}${esc(x.label)}</span>`).join("")}</div><p class="stat" style="margin:6px 0 0">Mots-clés attendus repérés dans ta réponse : <b>${h.filter(x=>x.ok).length} / ${h.length}</b> (simple indice, c’est le barème qui compte).</p>`}
+const fmtMS=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+
+function renderDsTab(){
+  const el=$("#view-ds");
+  el.innerHTML=`<h2>Entraînement DS</h2>
+  <p class="lead">Des questions rédigées au format de ton prof : tu écris ta réponse, puis tu te corriges avec un barème détaillé, élément par élément. Faciles, moyennes, difficiles, et des cas pratiques.</p>
+  <details class="method"><summary>Comment ton prof note (d’après le corrigé du DS de l’an dernier)</summary>
+  <ul><li><b>30 minutes pour 3 questions</b> (une sur 8 points, deux sur 6) : environ 10 minutes par question.</li>
+  <li>Consigne : répondre <b>« de manière synthétique et précise »</b> et soigner l’expression.</li>
+  <li>Les points vont à des <b>éléments précis</b> : la définition (environ 2 pts), le courant théorique (1 à 2 pts), le mécanisme expliqué (environ 3 pts), la conséquence ou la limite (1 à 2 pts).</li>
+  <li><b>Affirmation entre guillemets :</b> dis à quel courant elle se rattache, explique sa logique, puis nuance.</li>
+  <li><b>Cas pratique :</b> nomme la notion du cours, applique-la à la situation donnée, conclus.</li></ul></details>
+  <div class="subtabs" role="tablist" aria-label="Mode">
+    <button role="tab" data-dsub="q" aria-selected="${dst.sub==="q"}">Questions une par une</button>
+    <button role="tab" data-dsub="blanc" aria-selected="${dst.sub==="blanc"}">DS blanc (30 min)</button>
+    <button role="tab" data-dsub="res" aria-selected="${dst.sub==="res"}">Mes résultats</button>
+  </div><div id="ds-body"></div>`;
+  el.querySelectorAll("[data-dsub]").forEach(b=>b.onclick=()=>{dst.sub=b.dataset.dsub;store.set("dssub",dst.sub);renderDsTab()});
+  if(dst.sub==="q")renderDsQ();else if(dst.sub==="blanc")renderBlanc();else renderDsRes();
+}
+
+function renderDsQ(){
+  const b=$("#ds-body"),list=dsList();
+  if(dst.cur>=list.length)dst.cur=0;
+  const sel=(id,val,opts)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${val===v?"selected":""}>${t}</option>`).join("")}</select>`;
+  let h=`<div class="row" style="margin-bottom:10px">${chapSelect("d-ch",dst.ch)}
+    ${sel("d-lvl",dst.lvl,[["all","Tous niveaux"],["1","Facile"],["2","Moyen"],["3","Difficile"]])}
+    ${sel("d-type",dst.type,[["all","Tous types"],["Cours","Question de cours"],["Affirmation","Affirmation à expliquer"],["Cas pratique","Cas pratique"],["Synthèse","Synthèse"]])}
+    <span class="stat">${list.length} question${list.length>1?"s":""}</span></div>`;
+  if(!list.length){b.innerHTML=h+`<p class="lead">Aucune question avec ces filtres.</p>`;bindDsFilters();return}
+  h+=`<div class="dsnav" aria-label="Questions">${list.map((q,i)=>{const v=ev.ds[q.id];const c=v==null?"":v>=.75?"g":v>=.4?"m":"b";return `<button class="${c}" data-go="${i}" ${i===dst.cur?'aria-current="true"':""} aria-label="Question ${i+1}">${i+1}</button>`}).join("")}</div>
+  <p class="stat" style="margin:-8px 0 14px">Vert : 75 % ou plus · orange : entre 40 et 75 % · rouge : moins de 40 % · blanc : pas encore faite.</p>`;
+  const q=list[dst.cur],txt=dst.drafts[q.id]||"",open=dst.open[q.id],chk=dst.checks[q.id]||[],sc=dsScore(q,chk);
+  h+=`<div class="dsq">${dsChips(q)}<h3>${esc(q.q)}</h3>
+    <textarea data-dta="${q.id}" rows="7" aria-label="Ta réponse" placeholder="Rédige ta réponse comme au DS : synthétique et précise.">${esc(txt)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn ${open?"":"primary"}" id="d-corr">${open?"Masquer la correction":"Me corriger avec le barème"}</button>
+    <button class="btn ghost" id="d-prev" ${dst.cur===0?"disabled":""}>Précédente</button><button class="btn ghost" id="d-next" ${dst.cur===list.length-1?"disabled":""}>Suivante</button><button class="btn ghost" id="d-rand">Au hasard</button></div>
+    ${open?`<div class="sol">${dsKwHtml(q,txt)}${dsBar(q,chk,"q"+q.id)}
+      <div class="row" style="margin-top:14px;align-items:baseline"><span class="scorebig num">${fr(sc,1)} / ${fr(q.pts,1)}</span><span class="stat">soit ${fr(sc/q.pts*20,1)} / 20</span></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="d-full">${dst.full[q.id]?"Masquer le corrigé rédigé":"Lire le corrigé rédigé d’un bloc"}</button></div>
+      ${dst.full[q.id]?`<p style="margin:10px 0 0">${q.bar.map(x=>esc(x[1])).join(" ")}</p>`:""}</div>`:""}
+  </div>`;
+  b.innerHTML=h;bindDsFilters();
+  b.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{dst.cur=+x.dataset.go;renderDsQ()});
+  const ta=b.querySelector("[data-dta]");ta.oninput=()=>{dst.drafts[q.id]=ta.value;store.set("dsdrafts",dst.drafts)};
+  $("#d-corr").onclick=()=>{dst.open[q.id]=!dst.open[q.id];renderDsQ()};
+  $("#d-prev").onclick=()=>{dst.cur--;renderDsQ()};
+  $("#d-next").onclick=()=>{dst.cur++;renderDsQ()};
+  $("#d-rand").onclick=()=>{if(list.length>1){let n;do n=Math.floor(Math.random()*list.length);while(n===dst.cur);dst.cur=n}renderDsQ()};
+  const f=$("#d-full");if(f)f.onclick=()=>{dst.full[q.id]=!dst.full[q.id];renderDsQ()};
+  b.querySelectorAll("[data-bk]").forEach(x=>x.onchange=()=>{const i=+x.dataset.bk.split(":")[1];const c=dst.checks[q.id]||(dst.checks[q.id]=[]);c[i]=x.checked;store.set("dschecks",dst.checks);
+    ev.ds[q.id]=dsScore(q,c)/q.pts;saveEv();renderDsQ()});
+}
+function bindDsFilters(){
+  $("#d-ch").onchange=e=>{dst.ch=e.target.value;store.set("dsch",dst.ch);dst.cur=0;renderDsQ()};
+  $("#d-lvl").onchange=e=>{dst.lvl=e.target.value;dst.cur=0;renderDsQ()};
+  $("#d-type").onchange=e=>{dst.type=e.target.value;dst.cur=0;renderDsQ()};
+}
+
+/* ----- DS blanc ----- */
+const blanc=Object.assign({phase:"setup",scope:"c2",qs:[],answers:{},checks:{},t0:0,end:0},store.get("blanc",{}));
+let blancTick=null;
+const saveBlanc=()=>store.set("blanc",{phase:blanc.phase,scope:blanc.scope,qs:blanc.qs,answers:blanc.answers,checks:blanc.checks,t0:blanc.t0,end:blanc.end});
+function pickBlanc(scope){
+  const pool=shuffle(DSQ.filter(q=>inCh(q,scope)));
+  const eight=pool.find(q=>q.pts===8);const out=eight?[eight]:[];
+  for(const q of pool){if(out.length>=3)break;if(out.includes(q)||q.pts!==6)continue;if(out.some(o=>o.ch===q.ch))continue;out.push(q)}
+  for(const q of pool){if(out.length>=3)break;if(!out.includes(q))out.push(q)}
+  return out.map(q=>q.id);
+}
+function renderBlanc(){
+  const b=$("#ds-body");clearInterval(blancTick);
+  const qs=blanc.qs.map(id=>DSQ.find(q=>q.id===id)).filter(Boolean);
+  const total=qs.reduce((s,q)=>s+q.pts,0)||20;
+  if(blanc.phase==="setup"||!qs.length){
+    b.innerHTML=`<div class="qbox"><p style="margin-top:0">Comme le vrai DS : <b>3 questions</b> tirées au hasard (une sur 8 points, deux sur 6, de chapitres différents), <b>30 minutes</b>, sans le cours. Ensuite tu te corriges avec le barème et tu obtiens une note sur 20.</p>
+    <div class="row"><select id="b-scope" aria-label="Programme"><option value="c2" ${blanc.scope==="c2"?"selected":""}>Chapitre 2 du cours (comme jeudi)</option><option value="all" ${blanc.scope==="all"?"selected":""}>Tout le cours</option><option value="c1" ${blanc.scope==="c1"?"selected":""}>Chapitre 1 du cours</option></select>
+    <button class="btn primary" id="b-go">Commencer le DS blanc</button></div></div>`;
+    $("#b-scope").onchange=e=>{blanc.scope=e.target.value};
+    $("#b-go").onclick=()=>{Object.assign(blanc,{phase:"run",qs:pickBlanc(blanc.scope),answers:{},checks:{},t0:Date.now(),end:0});saveBlanc();renderBlanc()};
+    return;
+  }
+  if(blanc.phase==="run"){
+    b.innerHTML=`<div class="stickybar"><span><span class="stat">Temps restant</span><br><span class="timer" id="b-t"></span></span><button class="btn primary" id="b-end">Rendre ma copie</button></div>
+    ${qs.map((q,i)=>`<div class="dsq"><div class="chips"><span class="chip"><b>Question ${i+1}</b></span><span class="chip">${fr(q.pts,1)} pts</span></div><h3>${esc(q.q)}</h3>
+    <textarea data-ba="${q.id}" rows="8" aria-label="Réponse à la question ${i+1}">${esc(blanc.answers[q.id]||"")}</textarea></div>`).join("")}
+    <button class="btn primary" id="b-end2">Rendre ma copie</button>`;
+    const tick=()=>{const t=$("#b-t");if(!t)return clearInterval(blancTick);const left=30*60000-(Date.now()-blanc.t0);t.textContent=left>=0?fmtMS(left):"Temps écoulé +"+fmtMS(-left);t.classList.toggle("late",left<0)};
+    tick();blancTick=setInterval(tick,1000);
+    b.querySelectorAll("[data-ba]").forEach(t=>t.oninput=()=>{blanc.answers[t.dataset.ba]=t.value;saveBlanc()});
+    const end=()=>{blanc.phase="correct";blanc.end=Date.now();saveBlanc();renderBlanc();window.scrollTo(0,0)};
+    $("#b-end").onclick=end;$("#b-end2").onclick=end;
+    return;
+  }
+  const sc=qs.reduce((s,q)=>s+dsScore(q,blanc.checks[q.id]),0),note=Math.round(sc/total*20*10)/10;
+  const dur=fmtMS(blanc.end-blanc.t0);
+  let h=`<div class="stickybar"><span><span class="stat">Ta note (copie rendue en ${dur})</span><br><span class="scorebig num">${fr(note,1)} / 20</span></span>
+    ${blanc.phase==="done"?`<button class="btn primary" id="b-new">Nouveau DS blanc</button>`:`<button class="btn primary" id="b-save">Enregistrer ma note</button>`}</div>
+    ${blanc.phase==="done"?`<p class="explain">Note enregistrée dans Mes résultats et dans l’onglet Évaluation.</p>`:`<p class="stat">Pour chaque question, coche les éléments que ta copie contient vraiment. Sois sévère, comme ton prof.</p>`}`;
+  qs.forEach((q,i)=>{const txt=blanc.answers[q.id]||"",c=blanc.checks[q.id]||[];
+    h+=`<div class="dsq">${dsChips(q)}<h3>Question ${i+1}. ${esc(q.q)}</h3>
+    <div class="explain" style="white-space:pre-wrap">${txt?esc(txt):"<i>Pas de réponse.</i>"}</div>
+    ${dsKwHtml(q,txt)}${dsBar(q,c,"b"+q.id)}
+    <p class="num" style="margin:10px 0 0"><b>${fr(dsScore(q,c),1)} / ${fr(q.pts,1)}</b></p></div>`});
+  b.innerHTML=h;
+  b.querySelectorAll("[data-bk]").forEach(x=>x.onchange=()=>{const[k,i]=x.dataset.bk.split(":");const id=+k.slice(1);const c=blanc.checks[id]||(blanc.checks[id]=[]);c[+i]=x.checked;saveBlanc();
+    if(blanc.phase==="done"){const q=DSQ.find(z=>z.id===id);ev.ds[id]=dsScore(q,c)/q.pts;saveEv()}
+    const y=window.scrollY;renderBlanc();window.scrollTo(0,y)});
+  const s=$("#b-save");if(s)s.onclick=()=>{qs.forEach(q=>{ev.ds[q.id]=dsScore(q,blanc.checks[q.id])/q.pts});
+    ev.dsb.push({note,date:new Date().toLocaleDateString("fr-FR"),dur,scope:blanc.scope,qs:qs.map(q=>q.id)});saveEv();blanc.phase="done";saveBlanc();renderBlanc()};
+  const n=$("#b-new");if(n)n.onclick=()=>{blanc.phase="setup";saveBlanc();renderBlanc()};
+}
+
+/* ----- résultats ----- */
+function renderDsRes(){
+  const b=$("#ds-body");
+  const chs=CH.filter(c=>DSQ.some(q=>q.ch===c.id));
+  const weak=DSQ.filter(q=>ev.ds[q.id]!=null&&ev.ds[q.id]<.5);
+  const todo=DSQ.filter(q=>q.ch>=7&&ev.ds[q.id]==null).length;
+  b.innerHTML=`<h3 style="margin-top:0">Mes DS blancs</h3>
+  ${ev.dsb.length?`<div class="tablebox"><table><tr><th>Date</th><th>Programme</th><th>Durée</th><th style="text-align:right">Note</th></tr>${ev.dsb.slice().reverse().map(r=>`<tr><td>${r.date}</td><td>${r.scope==="c2"?"Chapitre 2":r.scope==="c1"?"Chapitre 1":"Tout le cours"}</td><td class="num">${r.dur}</td><td class="num" style="text-align:right"><b>${fr(r.note,1)} / 20</b></td></tr>`).join("")}</table></div>`:`<p class="stat">Pas encore de DS blanc rendu.</p>`}
+  <h3>Ma maîtrise par chapitre (questions rédigées)</h3>
+  <div class="evlist">${chs.map(c=>{const qs=DSQ.filter(q=>q.ch===c.id),done=qs.filter(q=>ev.ds[q.id]!=null),pct=done.length?Math.round(done.reduce((s,q)=>s+ev.ds[q.id],0)/done.length*100):0;
+    return `<div class="evrow"><div class="evh"><b>${c.id}. ${esc(c.t)}</b><span class="num">${done.length?pct+" %":"–"} · ${done.length}/${qs.length} faites</span></div><div class="progress" style="max-width:none"><i style="width:${pct}%"></i></div></div>`}).join("")}</div>
+  <p class="stat">${todo} question${todo>1?"s":""} du chapitre 2 pas encore faite${todo>1?"s":""}.</p>
+  <h3>À retravailler (moins de 50 %)</h3>
+  ${weak.length?weak.map(q=>`<div class="explain" style="margin-bottom:8px"><b>Ch. ${q.ch} · ${fr(ev.ds[q.id]*q.pts,1)} / ${fr(q.pts,1)}</b> · ${esc(q.q)} <button class="btn ghost" data-redo="${q.id}" style="margin-top:6px">Refaire</button></div>`).join(""):`<p class="stat">Rien pour l’instant.</p>`}`;
+  b.querySelectorAll("[data-redo]").forEach(x=>x.onclick=()=>{const id=+x.dataset.redo;dst.ch="all";dst.lvl="all";dst.type="all";dst.cur=DSQ.findIndex(q=>q.id===id);dst.open[id]=false;dst.sub="q";store.set("dssub","q");renderDsTab()});
 }
 
 /* ---------- évaluation : points, niveaux, auto-évaluation, examen blanc ---------- */
-const ev={qcm:store.get("evq",{}),ds:store.get("evd",{}),self:store.get("evs",{}),mock:store.get("evm",[])};
-function saveEv(){store.set("evq",ev.qcm);store.set("evd",ev.ds);store.set("evs",ev.self);store.set("evm",ev.mock)}
+const ev={qcm:store.get("evq",{}),ds:store.get("evd2",{}),self:store.get("evs",{}),mock:store.get("evm",[]),dsb:store.get("evdsb",[])};
+function saveEv(){store.set("evq",ev.qcm);store.set("evd2",ev.ds);store.set("evdsb",ev.dsb);store.set("evs",ev.self);store.set("evm",ev.mock)}
 const LEVELS=[[0,"Débutant"],[25,"En progression"],[50,"Intermédiaire"],[70,"Avancé"],[88,"Expert"]];
 const lvl=p=>LEVELS.filter(l=>p>=l[0]).pop()[1];
 function chapStats(c){
-  const cards=CARDS.filter(x=>x.ch===c.id),qs=QCM.filter(x=>x.ch===c.id),xs=DS.filter(x=>x.ch===c.id);
+  const cards=CARDS.filter(x=>x.ch===c.id),qs=QCM.filter(x=>x.ch===c.id),xs=DSQ.filter(x=>x.ch===c.id);
   const parts=[];
   parts.push({k:"Lu",v:cours.read[c.id]?1:0,n:"cours"});
   if(cards.length)parts.push({k:"Cartes sues",v:cards.filter(x=>fc.known[x.id]).length/cards.length,n:cards.filter(x=>fc.known[x.id]).length+"/"+cards.length});
   if(qs.length)parts.push({k:"QCM réussis",v:qs.filter(x=>ev.qcm[x.q]).length/qs.length,n:qs.filter(x=>ev.qcm[x.q]).length+"/"+qs.length});
-  if(xs.length){const sc=x=>ev.ds[x.id]==="ok"?1:ev.ds[x.id]==="part"?.5:0;const tot=xs.reduce((s,x)=>s+sc(x),0);parts.push({k:"Questions de DS",v:tot/xs.length,n:fr(tot,1)+"/"+xs.length})}
+  if(xs.length){const tot=xs.reduce((s,x)=>s+(ev.ds[x.id]||0),0);parts.push({k:"Questions de DS",v:tot/xs.length,n:Math.round(tot/xs.length*100)+" %"})}
   const pct=Math.round(parts.reduce((s,p)=>s+p.v,0)/parts.length*100);
   return {parts,pct};
 }
@@ -743,9 +1354,9 @@ function points(){
   const read=CH.filter(c=>cours.read[c.id]).length*10;
   const cards=CARDS.filter(x=>fc.known[x.id]).length*2;
   const q=Object.keys(ev.qcm).length*5;
-  const x=DS.reduce((s,d)=>s+(ev.ds[d.id]==="ok"?10:ev.ds[d.id]==="part"?5:0),0);
+  const x=Math.round(DSQ.reduce((s,d)=>s+(ev.ds[d.id]||0)*10,0));
   const m=ev.mock.length?Math.max(...ev.mock.map(r=>r.note))*5:0;
-  const max=CH.length*10+CARDS.length*2+QCM.length*5+DS.length*10+100;
+  const max=CH.length*10+CARDS.length*2+QCM.length*5+DSQ.length*10+100;
   return {read,cards,q,x,m,total:read+cards+q+x+m,max};
 }
 const SELF=[["bas","À revoir"],["moy","Moyen"],["haut","Maîtrisé"]];
@@ -762,9 +1373,10 @@ function renderEval(){
   let h=`<h2>Évaluation</h2><p class="lead">Un score de points, un niveau global, une note par chapitre et un examen blanc noté sur 20. Tout se met à jour quand tu lis, révises les cartes, fais les QCM et les questions de DS.</p>
   <div class="evtop"><div class="evcard"><span class="stat">Niveau global</span><div class="score num">${glob} %</div><b>${lvl(glob)}</b></div>
   <div class="evcard"><span class="stat">Points</span><div class="score num">${P.total}</div><span class="stat">sur ${P.max}</span></div>
-  <div class="evcard"><span class="stat">Meilleur examen blanc</span><div class="score num">${best===null?"–":fr(best,1)+" / 20"}</div><span class="stat">${ev.mock.length} passage${ev.mock.length>1?"s":""}</span></div></div>
+  <div class="evcard"><span class="stat">Meilleur DS blanc</span><div class="score num">${ev.dsb.length?fr(Math.max(...ev.dsb.map(r=>r.note)),1)+" / 20":"–"}</div><span class="stat">${ev.dsb.length} DS rendu${ev.dsb.length>1?"s":""}</span></div>
+  <div class="evcard"><span class="stat">Meilleur examen blanc (QCM)</span><div class="score num">${best===null?"–":fr(best,1)+" / 20"}</div><span class="stat">${ev.mock.length} passage${ev.mock.length>1?"s":""}</span></div></div>
   <div class="evpts"><span>Cours lus <b class="num">${P.read}</b></span><span>Cartes sues <b class="num">${P.cards}</b></span><span>QCM <b class="num">${P.q}</b></span><span>Questions de DS <b class="num">${P.x}</b></span><span>Examen blanc <b class="num">${P.m}</b></span></div>
-  <p class="stat" style="margin-top:6px">Barème : 10 pts par chapitre lu, 2 par carte sue, 5 par QCM réussi (une fois), 10 par question de DS juste (5 si partielle), 5 × la meilleure note à l’examen blanc.</p>
+  <p class="stat" style="margin-top:6px">Barème : 10 pts par chapitre lu, 2 par carte sue, 5 par QCM réussi (une fois), jusqu’à 10 par question de DS (selon ta note au barème), 5 × la meilleure note à l’examen blanc.</p>
   <h3 style="margin-top:28px">Mes chapitres</h3><p class="lead">Note objective (mesurée) et auto-évaluation (ton ressenti). Un écart signale un chapitre à retravailler.</p><div class="evlist">`;
   stats.forEach(({c,s})=>{
     const sv=ev.self[c.id],warn=sv==="haut"&&s.pct<50?"Tu te sens sûr, mais les résultats disent le contraire : reviens dessus.":sv==="bas"&&s.pct>=70?"Tu doutes, mais tes résultats sont bons.":"";
@@ -774,12 +1386,12 @@ function renderEval(){
     <div class="row" role="group" aria-label="Auto-évaluation chapitre ${c.id}"><span class="stat">Mon ressenti :</span>${SELF.map(([k,t])=>`<button class="btn ${sv===k?"primary":"ghost"}" data-self="${c.id}:${k}">${t}</button>`).join("")}<button class="btn ghost" data-open="${c.id}">Réviser</button></div>
     ${warn?`<div class="explain">${warn}</div>`:""}</div>`;
   });
-  h+=`</div><h3 style="margin-top:28px">Examen blanc</h3><div id="ev-mock"></div>`;
+  h+=`</div><h3 style="margin-top:28px">Examen blanc en QCM</h3><div id="ev-mock"></div>`;
   if(ev.mock.length)h+=`<h3 style="margin-top:28px">Historique</h3><div class="evd" style="gap:8px">${ev.mock.slice(-8).reverse().map(r=>`<span class="chip2">${r.date} · <b class="num">${fr(r.note,1)} / 20</b> · ${r.dur}</span>`).join("")}</div><div style="margin-top:10px"><button class="btn ghost" id="ev-reset">Réinitialiser toute l’évaluation</button></div>`;
   el.innerHTML=h;renderMock();
   el.querySelectorAll("[data-self]").forEach(b=>b.onclick=()=>{const[c,k]=b.dataset.self.split(":");ev.self[c]=ev.self[c]===k?undefined:k;saveEv();renderEval()});
   el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{cours.cur=+b.dataset.open;store.set("chap",cours.cur);renderCours();go("cours")});
-  const rs=$("#ev-reset");if(rs)rs.onclick=()=>{if(rs.dataset.sure){ev.qcm={};ev.ds={};ev.self={};ev.mock=[];saveEv();renderEval()}else{rs.dataset.sure=1;rs.textContent="Confirmer : effacer points, notes et historique"}};
+  const rs=$("#ev-reset");if(rs)rs.onclick=()=>{if(rs.dataset.sure){ev.qcm={};ev.ds={};ev.dsb=[];ev.self={};ev.mock=[];saveEv();renderEval()}else{rs.dataset.sure=1;rs.textContent="Confirmer : effacer points, notes et historique"}};
 }
 function renderMock(){
   const b=$("#ev-mock");if(!b)return;
