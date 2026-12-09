@@ -136,6 +136,14 @@ textarea{font:inherit;font-size:16px;background:var(--surface);color:var(--fg);b
 .kwi.ok{border-color:var(--good);color:var(--good);background:var(--good-bg)}
 .stickybar{position:sticky;top:66px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 6px 16px -12px rgba(0,0,0,.35)}
 @media(max-width:600px){.stickybar{top:108px}}
+.claudebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.btn.claude{background:#c96442;border-color:#c96442;color:#fff}
+.btn.claude:hover{filter:brightness(1.06)}
+#copybox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:grid;place-items:center;padding:16px}
+#copybox[hidden]{display:none}
+.copyin{background:var(--surface);color:var(--fg);border-radius:12px;padding:18px;max-width:720px;width:100%}
+.copyin textarea{min-height:240px;font-size:14px}
+.clist li{margin:8px 0}
 .tocpart{font-size:.78rem;font-weight:600;color:var(--muted);padding:14px 12px 4px;text-transform:none}
 .tocpart:first-child{padding-top:0}
 @media(max-width:860px){.tocpart{display:none}}
@@ -1205,6 +1213,23 @@ function dsList(){return DSQ.filter(q=>inCh(q,dst.ch)&&(dst.lvl==="all"||String(
 function dsChips(q,showPts=true){const c=CH.find(x=>x.id===q.ch);return `<div class="chips"><span class="chip">Ch. ${q.ch} · ${esc(c?c.t:"")}</span><span class="chip lv${q.lvl}">${LVL[q.lvl]}</span><span class="chip">${q.type}</span>${q.src?`<span class="chip">${esc(q.src)}</span>`:""}${showPts?`<span class="chip">${fr(q.pts,1)} pts</span>`:""}</div>`}
 function dsBar(q,chk,key){return `<p class="stat" style="margin:14px 0 0">Coche honnêtement ce que ta réponse contient vraiment :</p><ul class="bar">${q.bar.map((b,i)=>`<li><label class="${chk&&chk[i]?"on":""}"><input type="checkbox" data-bk="${key}:${i}" ${chk&&chk[i]?"checked":""}><span class="p num">${fr(b[0],1)} pt${b[0]>1?"s":""}</span><span>${esc(b[1])}</span></label></li>`).join("")}</ul>`}
 function dsKwHtml(q,txt){const h=dsKw(q,txt);return `<div class="kw">${h.map(x=>`<span class="kwi ${x.ok?"ok":""}">${x.ok?"✓ ":""}${esc(x.label)}</span>`).join("")}</div><p class="stat" style="margin:6px 0 0">Mots-clés attendus repérés dans ta réponse : <b>${h.filter(x=>x.ok).length} / ${h.length}</b> (simple indice, c’est le barème qui compte).</p>`}
+function partOf(ch){return ch>=7?"chapitre 2 : les transformations de l’industrie bancaire":"chapitre 1 : la fonction économique des banques"}
+function barTxt(q){return q.bar.map(b=>`- ${fr(b[0],1)} pt${b[0]>1?"s":""} : ${b[1]}`).join("\n")}
+const CTX="Je suis en master 1 (MBIF) et je révise un DS de Système bancaire (30 minutes, 3 questions à réponse courte ; le prof demande des réponses synthétiques et précises et note avec un barème par éléments).";
+function promptCorrect(q,txt){return `${CTX}\n\nCorrige ma réponse comme mon professeur le ferait.\n\nQuestion sur ${fr(q.pts,1)} points (${partOf(q.ch)}) :\n${q.q}\n\nMa réponse :\n${txt.trim()}\n\nBarème du corrigé (éléments attendus) :\n${barTxt(q)}\n\nCe que je veux :\n1. Ma note sur ${fr(q.pts,1)}, élément par élément du barème (obtenu, partiel ou manquant).\n2. Mes erreurs et mes contresens, en citant mes phrases.\n3. La réponse rédigée attendue, synthétique et précise, comme au DS.\n4. Une question de relance sur le même thème pour vérifier que j’ai compris.`}
+function promptAsk(q){return `${CTX}\n\nPose-moi cette question de DS et attends ma réponse avant de corriger. Ne me montre pas le barème avant que j’aie répondu.\n\nQuestion sur ${fr(q.pts,1)} points (${partOf(q.ch)}) :\n${q.q}\n\nBarème du corrigé, à garder pour la correction :\n${barTxt(q)}\n\nQuand j’aurai répondu : donne ma note sur ${fr(q.pts,1)} élément par élément, mes erreurs en citant mes phrases, puis la réponse rédigée attendue.`}
+function promptSession(qs,flash){
+  const list=qs.map((q,i)=>flash?`${i+1}. ${q.q}\n   Réponse attendue : ${q.a}`:`${i+1}. (${fr(q.pts,1)} pts) ${q.q}\n   Barème :\n${barTxt(q).split("\n").map(l=>"   "+l).join("\n")}`).join("\n\n");
+  return `${CTX}\n\nFais-moi réviser avec les ${qs.length} questions ci-dessous. Règles :\n- Pose une seule question à la fois, dans l’ordre, sans montrer la réponse attendue ni le barème.\n- Attends ma réponse.\n- Corrige-moi : ${flash?"juste, partiel ou faux, ce qui manque, et la bonne réponse en une ou deux phrases":"ma note élément par élément du barème, mes erreurs en citant mes phrases, puis la réponse rédigée attendue"}.\n- Si je me trompe sur une notion, réexplique-la simplement avec un exemple avant de passer à la suite.\n- Puis passe à la question suivante.\n- À la fin, fais le bilan : ${flash?"mon score":"ma note sur 20"} et les notions à revoir en priorité.\n\nLes questions :\n\n${list}`}
+function promptCopie(qs,answers){return `${CTX}\n\nVoici ma copie de DS blanc. Corrige-la comme mon professeur le ferait.\n\n${qs.map((q,i)=>`QUESTION ${i+1} (${fr(q.pts,1)} points)\n${q.q}\n\nMa réponse :\n${(answers[q.id]||"(pas de réponse)").trim()}\n\nBarème :\n${barTxt(q)}`).join("\n\n――――――\n\n")}\n\nCe que je veux : pour chaque question, ma note élément par élément du barème, mes erreurs en citant mes phrases et la réponse rédigée attendue. Puis ma note totale sur 20 et les trois points à retravailler en priorité.`}
+function copyText(t,btn){
+  const label=btn.textContent;const ok=()=>{btn.textContent="Copié ✓ Colle-le dans Claude";setTimeout(()=>{btn.textContent=label},2600)};
+  const fallback=()=>{let box=$("#copybox");if(!box){box=document.createElement("div");box.id="copybox";document.body.appendChild(box)}
+    box.innerHTML=`<div class="copyin" role="dialog" aria-label="Texte à copier"><p style="margin:0 0 8px"><b>Copie ce texte</b> (Ctrl+C ou Cmd+C), puis colle-le dans Claude.</p><textarea readonly rows="12"></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="cb-close">Fermer</button></div></div>`;
+    const ta=box.querySelector("textarea");ta.value=t;box.hidden=false;ta.focus();ta.select();try{document.execCommand("copy")}catch(e){}
+    $("#cb-close").onclick=()=>{box.hidden=true}};
+  try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+}
 const fmtMS=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 
 function renderDsTab(){
@@ -1220,10 +1245,11 @@ function renderDsTab(){
   <div class="subtabs" role="tablist" aria-label="Mode">
     <button role="tab" data-dsub="q" aria-selected="${dst.sub==="q"}">Questions une par une</button>
     <button role="tab" data-dsub="blanc" aria-selected="${dst.sub==="blanc"}">DS blanc (30 min)</button>
+    <button role="tab" data-dsub="claude" aria-selected="${dst.sub==="claude"}">Réviser avec Claude</button>
     <button role="tab" data-dsub="res" aria-selected="${dst.sub==="res"}">Mes résultats</button>
   </div><div id="ds-body"></div>`;
   el.querySelectorAll("[data-dsub]").forEach(b=>b.onclick=()=>{dst.sub=b.dataset.dsub;store.set("dssub",dst.sub);renderDsTab()});
-  if(dst.sub==="q")renderDsQ();else if(dst.sub==="blanc")renderBlanc();else renderDsRes();
+  if(dst.sub==="q")renderDsQ();else if(dst.sub==="blanc")renderBlanc();else if(dst.sub==="claude")renderClaude();else renderDsRes();
 }
 
 function renderDsQ(){
@@ -1242,6 +1268,7 @@ function renderDsQ(){
     <textarea data-dta="${q.id}" rows="7" aria-label="Ta réponse" placeholder="Rédige ta réponse comme au DS : synthétique et précise.">${esc(txt)}</textarea>
     <div class="row" style="margin-top:10px"><button class="btn ${open?"":"primary"}" id="d-corr">${open?"Masquer la correction":"Me corriger avec le barème"}</button>
     <button class="btn ghost" id="d-prev" ${dst.cur===0?"disabled":""}>Précédente</button><button class="btn ghost" id="d-next" ${dst.cur===list.length-1?"disabled":""}>Suivante</button><button class="btn ghost" id="d-rand">Au hasard</button></div>
+    <div class="claudebar"><span class="stat">${txt.trim()?"Fais-toi corriger par Claude :":"Pas encore de réponse ? Claude peut te poser la question :"}</span><button class="btn claude" id="d-claude">${txt.trim()?"Copier ma réponse pour Claude":"Copier la question pour Claude"}</button></div>
     ${open?`<div class="sol">${dsKwHtml(q,txt)}${dsBar(q,chk,"q"+q.id)}
       <div class="row" style="margin-top:14px;align-items:baseline"><span class="scorebig num">${fr(sc,1)} / ${fr(q.pts,1)}</span><span class="stat">soit ${fr(sc/q.pts*20,1)} / 20</span></div>
       <div class="row" style="margin-top:8px"><button class="btn ghost" id="d-full">${dst.full[q.id]?"Masquer le corrigé rédigé":"Lire le corrigé rédigé d’un bloc"}</button></div>
@@ -1249,8 +1276,9 @@ function renderDsQ(){
   </div>`;
   b.innerHTML=h;bindDsFilters();
   b.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{dst.cur=+x.dataset.go;renderDsQ()});
-  const ta=b.querySelector("[data-dta]");ta.oninput=()=>{dst.drafts[q.id]=ta.value;store.set("dsdrafts",dst.drafts)};
+  const ta=b.querySelector("[data-dta]");ta.oninput=()=>{dst.drafts[q.id]=ta.value;store.set("dsdrafts",dst.drafts);const has=!!ta.value.trim(),cb=$("#d-claude");if(cb&&!cb.textContent.startsWith("Copié"))cb.textContent=has?"Copier ma réponse pour Claude":"Copier la question pour Claude";const s=b.querySelector(".claudebar .stat");if(s)s.textContent=has?"Fais-toi corriger par Claude :":"Pas encore de réponse ? Claude peut te poser la question :"};
   $("#d-corr").onclick=()=>{dst.open[q.id]=!dst.open[q.id];renderDsQ()};
+  $("#d-claude").onclick=e=>{const t=(dst.drafts[q.id]||"").trim();copyText(t?promptCorrect(q,t):promptAsk(q),e.currentTarget)};
   $("#d-prev").onclick=()=>{dst.cur--;renderDsQ()};
   $("#d-next").onclick=()=>{dst.cur++;renderDsQ()};
   $("#d-rand").onclick=()=>{if(list.length>1){let n;do n=Math.floor(Math.random()*list.length);while(n===dst.cur);dst.cur=n}renderDsQ()};
@@ -1303,6 +1331,7 @@ function renderBlanc(){
   const dur=fmtMS(blanc.end-blanc.t0);
   let h=`<div class="stickybar"><span><span class="stat">Ta note (copie rendue en ${dur})</span><br><span class="scorebig num">${fr(note,1)} / 20</span></span>
     ${blanc.phase==="done"?`<button class="btn primary" id="b-new">Nouveau DS blanc</button>`:`<button class="btn primary" id="b-save">Enregistrer ma note</button>`}</div>
+    <div class="claudebar" style="margin-bottom:12px"><span class="stat">Tu préfères une correction détaillée ?</span><button class="btn claude" id="b-claude">Copier ma copie pour Claude</button></div>
     ${blanc.phase==="done"?`<p class="explain">Note enregistrée dans Mes résultats et dans l’onglet Évaluation.</p>`:`<p class="stat">Pour chaque question, coche les éléments que ta copie contient vraiment. Sois sévère, comme ton prof.</p>`}`;
   qs.forEach((q,i)=>{const txt=blanc.answers[q.id]||"",c=blanc.checks[q.id]||[];
     h+=`<div class="dsq">${dsChips(q)}<h3>Question ${i+1}. ${esc(q.q)}</h3>
@@ -1315,6 +1344,7 @@ function renderBlanc(){
     const y=window.scrollY;renderBlanc();window.scrollTo(0,y)});
   const s=$("#b-save");if(s)s.onclick=()=>{qs.forEach(q=>{ev.ds[q.id]=dsScore(q,blanc.checks[q.id])/q.pts});
     ev.dsb.push({note,date:new Date().toLocaleDateString("fr-FR"),dur,scope:blanc.scope,qs:qs.map(q=>q.id)});saveEv();blanc.phase="done";saveBlanc();renderBlanc()};
+  $("#b-claude").onclick=e=>copyText(promptCopie(qs,blanc.answers),e.currentTarget);
   const n=$("#b-new");if(n)n.onclick=()=>{blanc.phase="setup";saveBlanc();renderBlanc()};
 }
 
@@ -1333,6 +1363,31 @@ function renderDsRes(){
   <h3>À retravailler (moins de 50 %)</h3>
   ${weak.length?weak.map(q=>`<div class="explain" style="margin-bottom:8px"><b>Ch. ${q.ch} · ${fr(ev.ds[q.id]*q.pts,1)} / ${fr(q.pts,1)}</b> · ${esc(q.q)} <button class="btn ghost" data-redo="${q.id}" style="margin-top:6px">Refaire</button></div>`).join(""):`<p class="stat">Rien pour l’instant.</p>`}`;
   b.querySelectorAll("[data-redo]").forEach(x=>x.onclick=()=>{const id=+x.dataset.redo;dst.ch="all";dst.lvl="all";dst.type="all";dst.cur=DSQ.findIndex(q=>q.id===id);dst.open[id]=false;dst.sub="q";store.set("dssub","q");renderDsTab()});
+}
+
+/* ----- Réviser avec Claude ----- */
+const cl=Object.assign({src:"ds",ch:"c2",lvl:"all",n:5,order:"random",pick:[]},store.get("claude",{}));
+function renderClaude(){
+  const b=$("#ds-body");
+  const pool=cl.src==="ds"?DSQ.filter(q=>inCh(q,cl.ch)&&(cl.lvl==="all"||String(q.lvl)===cl.lvl)):CARDS.filter(c=>inCh(c,cl.ch));
+  if(!cl.pick.length||cl.pick.some(id=>!pool.some(q=>q.id===id)))cl.pick=shuffle(pool).slice(0,cl.n).map(q=>q.id);
+  const qs=cl.pick.map(id=>pool.find(q=>q.id===id)).filter(Boolean);
+  const sel=(id,val,opts)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${String(val)===String(v)?"selected":""}>${t}</option>`).join("")}</select>`;
+  b.innerHTML=`<div class="qbox"><p style="margin-top:0">Choisis tes questions, copie la séance, puis colle-la dans une nouvelle conversation avec Claude. Claude te posera les questions <b>une par une</b>, attendra ta réponse, te corrigera avec le barème, puis te donnera ta note à la fin.</p>
+  <div class="row">${sel("c-src",cl.src,[["ds","Questions de DS rédigées (avec barème)"],["flash","Petites questions de cours (cartes)"]])}${chapSelect("c-ch",cl.ch)}
+  ${cl.src==="ds"?sel("c-lvl",cl.lvl,[["all","Tous niveaux"],["1","Facile"],["2","Moyen"],["3","Difficile"]]):""}
+  ${sel("c-n",cl.n,[[3,"3 questions"],[5,"5 questions"],[10,"10 questions"],[15,"15 questions"]])}</div>
+  <div class="row" style="margin-top:12px"><button class="btn claude" id="c-copy">Copier la séance pour Claude</button><button class="btn ghost" id="c-new">Tirer d’autres questions</button><span class="stat">${pool.length} question${pool.length>1?"s":""} disponibles</span></div></div>
+  <h3>Les questions de cette séance</h3>
+  ${qs.length?`<ol class="clist">${qs.map(q=>`<li>${esc(q.q)} ${cl.src==="ds"?`<span class="stat">· ${LVL[q.lvl]} · ${fr(q.pts,1)} pts</span>`:""}</li>`).join("")}</ol>`:`<p class="stat">Aucune question avec ces filtres.</p>`}
+  <p class="stat">Astuce : ouvre une nouvelle conversation pour chaque séance, pour que Claude ne mélange pas avec autre chose.</p>`;
+  const save=()=>store.set("claude",{src:cl.src,ch:cl.ch,lvl:cl.lvl,n:cl.n});
+  $("#c-src").onchange=e=>{cl.src=e.target.value;cl.pick=[];save();renderClaude()};
+  $("#c-ch").onchange=e=>{cl.ch=e.target.value;cl.pick=[];save();renderClaude()};
+  const l=$("#c-lvl");if(l)l.onchange=e=>{cl.lvl=e.target.value;cl.pick=[];save();renderClaude()};
+  $("#c-n").onchange=e=>{cl.n=+e.target.value;cl.pick=[];save();renderClaude()};
+  $("#c-new").onclick=()=>{cl.pick=[];renderClaude()};
+  $("#c-copy").onclick=e=>{if(qs.length)copyText(promptSession(qs,cl.src==="flash"),e.currentTarget)};
 }
 
 /* ---------- évaluation : points, niveaux, auto-évaluation, examen blanc ---------- */
